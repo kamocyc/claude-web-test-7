@@ -1,0 +1,77 @@
+.bubble {
+  position: relative;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border-strong);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  box-shadow: var(--shadow-md);
+  animation: pop-in var(--dur-base) var(--ease-pop);
+  max-width: 100%;
+}
+
+/* 吹き出しのしっぽ。枠線ごと再現するため三角を 2 枚重ねる。 */
+.bubble::before,
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 34px;
+  border: 7px solid transparent;
+  border-top-color: var(--c-border-strong);
+}
+
+.bubble::after {
+  bottom: -10px;
+  border-top-color: var(--c-surface);
+}
+
+.bubble--urgent {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  animation:
+    pop-in var(--dur-base) var(--ease-pop),
+    shake 0.6s var(--ease-out) 0.2s;
+}
+
+.bubble--urgent::before {
+  border-top-color: var(--c-danger);
+}
+
+.bubble--urgent::after {
+  border-top-color: var(--c-danger-soft);
+}
+
+.bubble__text {
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 700;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+}
+
+.bubble__note {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px dashed var(--c-border);
+  font-size: 12.5px;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.bubble__speak {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  background: var(--c-surface-alt);
+  transition: background var(--dur-fast);
+}
+
+.bubble__speak:hover {
+  background: var(--c-primary-soft);
+}

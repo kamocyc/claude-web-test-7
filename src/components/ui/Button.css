@@ -1,0 +1,98 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border-radius: var(--r-full);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-pop),
+    background-color var(--dur-fast),
+    box-shadow var(--dur-fast),
+    opacity var(--dur-fast);
+  /* 立体感のある「押せる」ボタン。押下で沈む。 */
+  box-shadow: 0 4px 0 var(--btn-shadow, transparent);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-shadow, transparent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn--sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.btn--md {
+  padding: 12px 22px;
+  font-size: 15px;
+}
+
+.btn--lg {
+  padding: 17px 28px;
+  font-size: 17px;
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.btn--primary {
+  background: var(--c-primary);
+  color: var(--c-text-on-primary);
+  --btn-shadow: var(--c-primary-strong);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--c-primary-strong);
+}
+
+.btn--success {
+  background: var(--c-success);
+  color: #fff;
+  --btn-shadow: color-mix(in srgb, var(--c-success) 70%, #000);
+}
+
+.btn--danger {
+  background: var(--c-danger);
+  color: #fff;
+  --btn-shadow: color-mix(in srgb, var(--c-danger) 70%, #000);
+}
+
+.btn--secondary {
+  background: var(--c-surface);
+  color: var(--c-primary);
+  border: 2px solid var(--c-border-strong);
+  --btn-shadow: var(--c-border-strong);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--c-primary-soft);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--c-surface-alt);
+  color: var(--c-text);
+}
+
+.btn__icon {
+  display: inline-flex;
+  font-size: 1.1em;
+  line-height: 1;
+}

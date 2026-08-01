@@ -1,0 +1,161 @@
+.panel {
+  background: var(--c-surface);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--c-border);
+}
+
+.panel--sunken {
+  background: var(--c-surface-sunken);
+  box-shadow: none;
+}
+
+.panel--accent {
+  background: linear-gradient(140deg, var(--c-primary-soft), var(--c-surface) 70%);
+  border-color: var(--c-border-strong);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.panel__title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--c-text-muted);
+}
+
+/* --- プログレスバー --- */
+.progress__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: 6px;
+}
+
+.progress__label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-text);
+}
+
+.progress__caption {
+  font-size: 12px;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress__track {
+  position: relative;
+  width: 100%;
+  background: var(--c-surface-sunken);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+.progress__track--md {
+  height: 12px;
+}
+
+.progress__track--sm {
+  height: 7px;
+}
+
+.progress__fill {
+  height: 100%;
+  border-radius: var(--r-full);
+  transition: width var(--dur-slow) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 満ちていく感じを出す控えめな光沢 */
+.progress__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 2.8s ease-in-out infinite;
+}
+
+.progress__fill--primary {
+  background: linear-gradient(90deg, var(--c-primary), var(--c-accent));
+}
+
+.progress__fill--gold {
+  background: linear-gradient(90deg, var(--c-gold), #ffd98a);
+}
+
+.progress__fill--accent {
+  background: linear-gradient(90deg, var(--c-accent), #ffc2d4);
+}
+
+.progress__fill--success {
+  background: linear-gradient(90deg, var(--c-success), #7ee0bd);
+}
+
+/* --- スタットチップ --- */
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  min-width: 0;
+}
+
+.stat-chip--gold {
+  background: var(--c-gold-soft);
+  border-color: transparent;
+}
+
+.stat-chip--primary {
+  background: var(--c-primary-soft);
+  border-color: transparent;
+}
+
+.stat-chip--accent {
+  background: var(--c-accent-soft);
+  border-color: transparent;
+}
+
+.stat-chip__icon {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.stat-chip__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat-chip__value {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-chip__label {
+  font-size: 11px;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}

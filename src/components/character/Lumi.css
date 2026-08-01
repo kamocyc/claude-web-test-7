@@ -1,0 +1,116 @@
+.lumi {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  line-height: 0;
+  user-select: none;
+}
+
+.lumi--interactive {
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-pop);
+}
+
+.lumi--interactive:active {
+  transform: scale(0.94);
+}
+
+.lumi__svg {
+  overflow: visible;
+}
+
+.lumi--alive .lumi__svg {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.lumi__aura {
+  animation: aura-pulse 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes aura-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+.lumi__tail {
+  transform-origin: 62% 62%;
+  animation: tail-wag 2.6s ease-in-out infinite;
+}
+
+@keyframes tail-wag {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.lumi__leaves {
+  transform-origin: 50% 60%;
+  animation: leaf-sway 3.4s ease-in-out infinite;
+}
+
+@keyframes leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.lumi__wings {
+  transform-origin: 50% 55%;
+  animation: wing-flap 3s ease-in-out infinite;
+}
+
+@keyframes wing-flap {
+  0%,
+  100% {
+    transform: scaleY(1) translateY(0);
+  }
+  50% {
+    transform: scaleY(0.88) translateY(-3px);
+  }
+}
+
+.lumi__runes text {
+  animation: rune-drift 4.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes rune-drift {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(-6px);
+  }
+}
+
+.lumi__bond-ring {
+  transform-origin: 100px 104px;
+  animation: bond-spin 18s linear infinite;
+}
+
+@keyframes bond-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

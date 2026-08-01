@@ -1,0 +1,180 @@
+.stats {
+  display: grid;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+}
+
+.stats__chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2);
+}
+
+/* --- ヒートマップ --- */
+.stats__heatmap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.stats__cell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--c-surface-sunken);
+  transition: transform var(--dur-fast);
+}
+
+.stats__cell--1 {
+  background: color-mix(in srgb, var(--c-success) 30%, var(--c-surface-sunken));
+}
+.stats__cell--2 {
+  background: color-mix(in srgb, var(--c-success) 52%, var(--c-surface-sunken));
+}
+.stats__cell--3 {
+  background: color-mix(in srgb, var(--c-success) 76%, var(--c-surface-sunken));
+}
+.stats__cell--4 {
+  background: var(--c-success);
+}
+
+.stats__cell--today {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 1px;
+}
+
+.stats__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: var(--sp-3);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--c-text-faint);
+}
+
+.stats__legend .stats__cell {
+  width: 11px;
+  height: 11px;
+  aspect-ratio: auto;
+}
+
+/* --- カード状態 --- */
+.stats__stages {
+  display: grid;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.stats__stage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.stats__stage-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stats__stage-dot--mastered {
+  background: var(--c-success);
+}
+.stats__stage-dot--review {
+  background: var(--c-primary);
+}
+.stats__stage-dot--learning {
+  background: var(--c-gold);
+}
+.stats__stage-dot--new {
+  background: var(--c-border-strong);
+}
+
+.stats__stage-label {
+  flex: 1;
+  color: var(--c-text-muted);
+}
+
+.stats__stage-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- ユニット --- */
+.stats__units {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.stats__unit {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.stats__unit-icon {
+  font-size: 20px;
+}
+
+.stats__unit-body {
+  min-width: 0;
+}
+
+.stats__unit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: 5px;
+}
+
+.stats__unit-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.stats__unit-pct {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 集計・予定 --- */
+.stats__totals,
+.stats__upcoming {
+  display: grid;
+  gap: 9px;
+}
+
+.stats__totals li,
+.stats__upcoming li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats__totals li span:last-child {
+  font-weight: 900;
+  color: var(--c-text);
+}
+
+.stats__upcoming-word {
+  font-weight: 900;
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.stats__upcoming-when {
+  color: var(--c-primary);
+  font-weight: 800;
+  white-space: nowrap;
+}

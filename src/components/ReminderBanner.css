@@ -1,0 +1,134 @@
+.reminder {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 40;
+
+  width: min(calc(100vw - 24px), var(--app-max-width));
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border-strong);
+  box-shadow: var(--shadow-lg);
+  animation: fade-up var(--dur-slow) var(--ease-pop);
+}
+
+.reminder--gentle {
+  border-color: var(--c-primary);
+}
+
+.reminder--saved {
+  border-color: var(--c-success);
+  background: linear-gradient(140deg, var(--c-success-soft), var(--c-surface) 65%);
+}
+
+.reminder--urgent {
+  border-color: var(--c-gold);
+  background: linear-gradient(140deg, var(--c-gold-soft), var(--c-surface) 65%);
+}
+
+.reminder--lastCall {
+  border-color: var(--c-danger);
+  background: linear-gradient(140deg, var(--c-danger-soft), var(--c-surface) 65%);
+  animation:
+    fade-up var(--dur-slow) var(--ease-pop),
+    urgent-pulse 1.9s ease-in-out 0.5s infinite;
+}
+
+@keyframes urgent-pulse {
+  0%,
+  100% {
+    box-shadow: var(--shadow-lg);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-lg),
+      0 0 0 6px color-mix(in srgb, var(--c-danger) 22%, transparent);
+  }
+}
+
+.reminder__lumi {
+  flex-shrink: 0;
+  margin: -18px 0 -10px;
+}
+
+.reminder__body {
+  min-width: 0;
+}
+
+.reminder__title {
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--c-text-muted);
+  margin-bottom: 2px;
+}
+
+.reminder__text {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.reminder__meta {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-danger);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder__flame {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.reminder__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.reminder__close {
+  font-size: 12px;
+  color: var(--c-text-faint);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+}
+
+.reminder__close:hover {
+  background: var(--c-surface-alt);
+  color: var(--c-text);
+}
+
+/* モバイル幅では 3 カラムに収めるとセリフが 4 行に折れて読みづらいので、
+   アクションを下段へ回して本文に横幅を渡す。 */
+@media (max-width: 520px) {
+  .reminder {
+    grid-template-columns: auto 1fr;
+    row-gap: var(--sp-2);
+  }
+
+  .reminder__actions {
+    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .reminder__actions .btn {
+    flex: 1;
+    margin-left: var(--sp-2);
+  }
+}

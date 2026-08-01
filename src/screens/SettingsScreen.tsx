@@ -1,0 +1,229 @@
+/**
+ * 設定画面。
+ *
+ * 通知の許可要求は必ずこの画面のトグル操作から行う（起動時に勝手に出さない）。
+ * データ削除は取り返しがつかないので二段階確認にする。
+ */
+
+import { useState } from 'react';
+import { Panel } from '@/components/ui/Panel';
+import { Button } from '@/components/ui/Button';
+import { useAppStore } from '@/store/appStore';
+import {
+  isNotificationSupported,
+  notificationSupport,
+  requestNotificationPermission,
+} from '@/services/notifications';
+import { isSpeechAvailable, speakAsLumi } from '@/services/speech';
+import { CHARACTER_NAME } from '@/data/characterLines';
+import './SettingsScreen.css';
+
+const NEW_CARD_OPTIONS = [5, 10, 20] as const;
+
+export function SettingsScreen() {
+  const settings = useAppStore((s) => s.settings);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const reset = useAppStore((s) => s.reset);
+  const streak = useAppStore((s) => s.streak);
+
+  const [permission, setPermission] = useState(() => notificationSupport());
+  const [confirmingReset, setConfirmingReset] = useState(false);
+
+  const speechOk = isSpeechAvailable();
+
+  const toggleNotifications = async () => {
+    if (settings.notificationsEnabled) {
+      updateSettings({ notificationsEnabled: false });
+      return;
+    }
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    updateSettings({ notificationsEnabled: result === 'granted' });
+  };
+
+  return (
+    <div className="settings">
+      <Panel title="リマインド">
+        <p className="settings__lead">
+          ストリークが切れそうな時間になると、{CHARACTER_NAME}が呼びかけてくれます。
+        </p>
+
+        <label className="settings__row">
+          <span className="settings__label">
+            呼びかけの時刻
+            <span className="settings__hint">この時刻を過ぎても未学習なら声をかけます</span>
+          </span>
+          <input
+            className="settings__time"
+            type="time"
+            value={`${pad(settings.reminderHour)}:${pad(settings.reminderMinute)}`}
+            onChange={(e) => {
+              const [h, m] = e.target.value.split(':').map(Number);
+              updateSettings({ reminderHour: h ?? 20, reminderMinute: m ?? 0 });
+            }}
+          />
+        </label>
+
+        <div className="settings__row">
+          <span className="settings__label">
+            OS 通知
+            <span className="settings__hint">
+              {!isNotificationSupported()
+                ? 'この環境では通知が使えません'
+                : permission === 'denied'
+                  ? 'ブラウザ側でブロックされています。サイト設定から許可してください'
+                  : 'アプリを閉じていても呼びかけが届きます'}
+            </span>
+          </span>
+          <Toggle
+            checked={settings.notificationsEnabled}
+            disabled={!isNotificationSupported() || permission === 'denied'}
+            onChange={toggleNotifications}
+            label="OS通知"
+          />
+        </div>
+
+        <div className="settings__note">
+          <span aria-hidden="true">❄️</span>
+          ストリークフリーズを {streak.freezes} 個 持っています。
+          1日おやすみしても、これが自動で守ってくれます。
+        </div>
+      </Panel>
+
+      <Panel title="音">
+        <div className="settings__row">
+          <span className="settings__label">
+            {CHARACTER_NAME}のボイス
+            <span className="settings__hint">
+              {speechOk ? '端末の音声合成で読み上げます' : 'この環境では音声合成が使えません'}
+            </span>
+          </span>
+          <Toggle
+            checked={settings.voiceEnabled}
+            disabled={!speechOk}
+            onChange={() => {
+              const next = !settings.voiceEnabled;
+              updateSettings({ voiceEnabled: next });
+              if (next) speakAsLumi('やっほー、聞こえる？');
+            }}
+            label="ボイス"
+          />
+        </div>
+
+        <div className="settings__row">
+          <span className="settings__label">
+            効果音
+            <span className="settings__hint">正解・レベルアップなどの音</span>
+          </span>
+          <Toggle
+            checked={settings.soundEnabled}
+            onChange={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+            label="効果音"
+          />
+        </div>
+      </Panel>
+
+      <Panel title="学習">
+        <div className="settings__row settings__row--stack">
+          <span className="settings__label">
+            1日に出す新しいことば
+            <span className="settings__hint">
+              多すぎると復習が追いつきません。迷ったら 10 のままで。
+            </span>
+          </span>
+          <div className="settings__segment" role="radiogroup" aria-label="1日の新規カード数">
+            {NEW_CARD_OPTIONS.map((n) => (
+              <button
+                key={n}
+                className={`settings__segment-item ${
+                  settings.dailyNewCardLimit === n ? 'settings__segment-item--active' : ''
+                }`}
+                onClick={() => updateSettings({ dailyNewCardLimit: n })}
+                role="radio"
+                aria-checked={settings.dailyNewCardLimit === n}
+                type="button"
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="表示">
+        <div className="settings__row">
+          <span className="settings__label">
+            動きを減らす
+            <span className="settings__hint">アニメーションを止めます</span>
+          </span>
+          <Toggle
+            checked={settings.reducedMotion}
+            onChange={() => updateSettings({ reducedMotion: !settings.reducedMotion })}
+            label="動きを減らす"
+          />
+        </div>
+      </Panel>
+
+      <Panel title="データ">
+        <p className="settings__lead">
+          学習データはこの端末の中だけに保存されます。外部に送信されることはありません。
+        </p>
+        {confirmingReset ? (
+          <div className="settings__danger">
+            <p className="settings__danger-text">
+              本当に消しますか？{CHARACTER_NAME}との記録、おぼえたことば、ストリークが
+              すべて消えて、元に戻せません。
+            </p>
+            <div className="settings__danger-actions">
+              <Button variant="ghost" onClick={() => setConfirmingReset(false)}>
+                やめる
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  reset();
+                  setConfirmingReset(false);
+                }}
+              >
+                すべて消す
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button variant="secondary" fullWidth onClick={() => setConfirmingReset(true)}>
+            データを初期化する
+          </Button>
+        )}
+      </Panel>
+
+      <p className="settings__version">LingoPal v1.0.0</p>
+    </div>
+  );
+}
+
+interface ToggleProps {
+  readonly checked: boolean;
+  readonly disabled?: boolean;
+  readonly onChange: () => void;
+  readonly label: string;
+}
+
+function Toggle({ checked, disabled = false, onChange, label }: ToggleProps) {
+  return (
+    <button
+      className={`toggle ${checked ? 'toggle--on' : ''}`}
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onChange}
+      type="button"
+    >
+      <span className="toggle__knob" />
+    </button>
+  );
+}
+
+function pad(n: number): string {
+  return n < 10 ? `0${n}` : String(n);
+}

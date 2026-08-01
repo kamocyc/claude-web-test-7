@@ -1,0 +1,427 @@
+.lesson {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--sp-4);
+  min-height: calc(100dvh - 40px);
+}
+
+/* 問題文と選択肢のかたまり。余白は上下に均等に散らして中央に置く。 */
+.lesson__body {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: var(--sp-6);
+  min-height: 0;
+}
+
+.lesson--empty {
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: var(--sp-4);
+  grid-template-rows: none;
+}
+
+.lesson--empty h2 {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.lesson--empty p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  max-width: 30ch;
+}
+
+/* --- ヘッダ --- */
+.lesson__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.lesson__quit {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  color: var(--c-text-faint);
+  font-size: 15px;
+  transition: background var(--dur-fast);
+}
+
+.lesson__quit:hover {
+  background: var(--c-surface-alt);
+  color: var(--c-text);
+}
+
+.lesson__head .progress {
+  flex: 1;
+}
+
+.lesson__combo {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--c-gold);
+  font-variant-numeric: tabular-nums;
+  animation: pop-in var(--dur-base) var(--ease-pop);
+}
+
+/* --- 出題 --- */
+.lesson__prompt {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.lesson__kind {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--c-primary);
+}
+
+.lesson__question {
+  font-size: clamp(24px, 7vw, 34px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  word-break: break-word;
+}
+
+.lesson__sub {
+  font-size: 13px;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.lesson__listen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 18px 28px;
+  border-radius: var(--r-lg);
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  font-weight: 900;
+  font-size: 15px;
+  border: 2px solid var(--c-border-strong);
+  transition: transform var(--dur-fast) var(--ease-pop);
+}
+
+.lesson__listen:active {
+  transform: scale(0.95);
+}
+
+.lesson__listen-icon {
+  font-size: 26px;
+}
+
+/* --- 選択肢 --- */
+.lesson__choices {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+}
+
+.lesson__choice {
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  box-shadow: 0 3px 0 var(--c-border);
+  font-size: 15.5px;
+  font-weight: 800;
+  transition:
+    transform var(--dur-fast) var(--ease-pop),
+    border-color var(--dur-fast),
+    background var(--dur-fast);
+}
+
+.lesson__choice:hover:not(:disabled) {
+  border-color: var(--c-border-strong);
+  background: var(--c-surface-alt);
+}
+
+.lesson__choice:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.lesson__choice--correct {
+  border-color: var(--c-success);
+  background: var(--c-success-soft);
+  color: var(--c-success);
+  box-shadow: 0 3px 0 var(--c-success);
+  animation: pop-in var(--dur-base) var(--ease-pop);
+}
+
+.lesson__choice--wrong {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+  box-shadow: 0 3px 0 var(--c-danger);
+  animation: shake 0.4s var(--ease-out);
+}
+
+.lesson__choice--dim {
+  opacity: 0.4;
+}
+
+/* --- 並べ替え --- */
+.arrange {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.arrange__slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  min-height: 62px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface-sunken);
+  border: 2px dashed var(--c-border-strong);
+  align-content: flex-start;
+}
+
+.arrange__placeholder {
+  font-size: 12.5px;
+  color: var(--c-text-faint);
+  font-weight: 700;
+  align-self: center;
+}
+
+.arrange__pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: center;
+}
+
+.arrange__chip {
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  box-shadow: 0 3px 0 var(--c-border);
+  font-size: 15px;
+  font-weight: 800;
+  transition: transform var(--dur-fast) var(--ease-pop);
+}
+
+.arrange__chip:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.arrange__chip--placed {
+  background: var(--c-primary-soft);
+  border-color: var(--c-primary);
+  box-shadow: 0 3px 0 var(--c-primary);
+  color: var(--c-primary);
+}
+
+/* --- フッタ（判定） --- */
+.lesson__foot {
+  position: sticky;
+  bottom: 0;
+  padding: var(--sp-3) 0 calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  margin: 0 calc(var(--sp-4) * -1);
+  padding-left: var(--sp-4);
+  padding-right: var(--sp-4);
+  background: var(--c-bg);
+  transition: background var(--dur-base);
+}
+
+.lesson__foot--ok {
+  background: var(--c-success-soft);
+}
+
+.lesson__foot--ng {
+  background: var(--c-danger-soft);
+}
+
+.lesson__hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--c-text-faint);
+  font-weight: 700;
+  padding: var(--sp-3) 0;
+}
+
+.lesson__feedback {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  animation: fade-up var(--dur-base) var(--ease-pop);
+}
+
+.lesson__feedback-lumi {
+  margin: -8px 0;
+}
+
+.lesson__feedback-text {
+  min-width: 0;
+}
+
+.lesson__feedback-title {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.lesson__foot--ok .lesson__feedback-title {
+  color: var(--c-success);
+}
+
+.lesson__foot--ng .lesson__feedback-title {
+  color: var(--c-danger);
+}
+
+.lesson__feedback-answer {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* --- 結果 --- */
+.result {
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: center;
+  text-align: center;
+  padding-bottom: var(--sp-5);
+}
+
+.result__hero {
+  animation: pop-in var(--dur-slow) var(--ease-pop);
+}
+
+.result__title {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.result__line {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+  line-height: 1.7;
+  max-width: 32ch;
+}
+
+.result__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.result__cell {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+}
+
+.result__value {
+  font-size: 19px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.result__value small {
+  font-size: 12px;
+  color: var(--c-text-faint);
+}
+
+.result__label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+}
+
+.result__gp {
+  width: 100%;
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: linear-gradient(150deg, var(--c-gold-soft), var(--c-surface) 70%);
+  border: 1px solid var(--c-border);
+}
+
+.result__gp-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.result__gp-value {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--c-gold);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  animation: pop-in var(--dur-slow) var(--ease-pop);
+}
+
+.result__gp-value span {
+  font-size: 15px;
+  margin-left: 4px;
+}
+
+.result__breakdown {
+  display: grid;
+  gap: 6px;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--c-border-strong);
+  text-align: left;
+}
+
+.result__breakdown li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 倍率行は加算項と性質が違うので見た目で区別する */
+.result__breakdown-mult {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--c-border-strong);
+}
+
+.result__breakdown-mult span:last-child {
+  color: var(--c-gold);
+  font-weight: 900;
+}
+
+.result__note {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+  line-height: 1.6;
+}
+
+.result__note strong {
+  color: var(--c-primary);
+}

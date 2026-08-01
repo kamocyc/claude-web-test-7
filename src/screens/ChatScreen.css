@@ -1,0 +1,275 @@
+.chat {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--sp-3);
+  height: calc(100dvh - var(--tabbar-height) - 56px);
+  min-height: 420px;
+}
+
+/* --- 話題選択 --- */
+.chat--picker {
+  grid-template-rows: none;
+  display: grid;
+  gap: var(--sp-5);
+  align-content: start;
+  justify-items: center;
+  height: auto;
+}
+
+.chat__intro {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+
+.chat__intro-title {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.chat__intro-sub {
+  font-size: 13px;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.chat__topics {
+  display: grid;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.chat__topic {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 15px 18px;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  box-shadow: 0 3px 0 var(--c-border);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-pop);
+}
+
+.chat__topic:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.chat__topic--locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--c-surface-sunken);
+  box-shadow: none;
+}
+
+.chat__topic-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.chat__topic-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chat__topic-name {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.chat__topic-reason {
+  font-size: 11.5px;
+  color: var(--c-text-muted);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* --- 会話ヘッダ --- */
+.chat__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chat__back {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  color: var(--c-text-muted);
+}
+
+.chat__back:hover {
+  background: var(--c-surface-alt);
+}
+
+.chat__head-title {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* --- ログ --- */
+.chat__log {
+  overflow-y: auto;
+  display: grid;
+  gap: var(--sp-3);
+  /* 会話は入力欄側（下）に寄せる。上に貼りつくと空白が不自然に見える。 */
+  align-content: end;
+  padding: var(--sp-2) 2px var(--sp-3);
+  scrollbar-width: thin;
+}
+
+.chat__msg {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-end;
+  animation: fade-up var(--dur-base) var(--ease-pop);
+}
+
+.chat__msg--player {
+  justify-content: flex-end;
+}
+
+.chat__avatar {
+  flex-shrink: 0;
+  margin-bottom: -4px;
+}
+
+.chat__balloon {
+  position: relative;
+  max-width: 78%;
+  padding: 11px 15px;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.chat__msg--lumi .chat__balloon {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-bottom-left-radius: 5px;
+}
+
+.chat__msg--player .chat__balloon {
+  background: var(--c-primary);
+  color: var(--c-text-on-primary);
+  border-bottom-right-radius: 5px;
+  padding-right: 34px;
+}
+
+.chat__text {
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.chat__note {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--c-border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+}
+
+.chat__speak {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+/* --- 入力 --- */
+.chat__compose {
+  display: grid;
+  gap: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--c-border);
+}
+
+.chat__choices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2);
+}
+
+.chat__choice {
+  width: 100%;
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  text-align: left;
+  transition:
+    border-color var(--dur-fast),
+    transform var(--dur-fast) var(--ease-pop);
+}
+
+.chat__choice:hover {
+  border-color: var(--c-primary);
+}
+
+.chat__choice:active {
+  transform: scale(0.97);
+}
+
+.chat__choice-front {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--c-primary);
+  overflow-wrap: anywhere;
+}
+
+.chat__choice-back {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+}
+
+.chat__empty {
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface-sunken);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--c-text-muted);
+}
+
+.chat__form {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 15px;
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color var(--dur-fast);
+}
+
+.chat__input:focus {
+  border-color: var(--c-primary);
+}
+
+.chat__input::placeholder {
+  color: var(--c-text-faint);
+  font-weight: 600;
+}

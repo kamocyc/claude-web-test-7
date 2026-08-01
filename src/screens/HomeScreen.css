@@ -1,0 +1,257 @@
+.home {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* --- ルミの居室 --- */
+.home__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-md);
+  transition: background var(--dur-slow) var(--ease-out);
+}
+
+/* 機嫌が背景の色温度に出る。言葉で説明しなくても伝わるようにする。 */
+.home__stage--radiant {
+  background: linear-gradient(165deg, #fff3d9 0%, var(--c-primary-soft) 55%, var(--c-surface) 100%);
+}
+.home__stage--happy {
+  background: linear-gradient(165deg, #ffe9f2 0%, var(--c-primary-soft) 58%, var(--c-surface) 100%);
+}
+.home__stage--neutral {
+  background: linear-gradient(165deg, var(--c-primary-soft) 0%, var(--c-surface) 75%);
+}
+.home__stage--lonely {
+  background: linear-gradient(165deg, #dfe4f5 0%, var(--c-surface) 78%);
+}
+.home__stage--sad {
+  background: linear-gradient(165deg, #d5d8e8 0%, var(--c-surface-sunken) 80%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .home__stage--radiant {
+    background: linear-gradient(165deg, #3a2f16 0%, #2c2347 55%, var(--c-surface) 100%);
+  }
+  .home__stage--happy {
+    background: linear-gradient(165deg, #3d2436 0%, #2c2347 58%, var(--c-surface) 100%);
+  }
+  .home__stage--neutral {
+    background: linear-gradient(165deg, #2c2347 0%, var(--c-surface) 75%);
+  }
+  .home__stage--lonely {
+    background: linear-gradient(165deg, #1c2033 0%, var(--c-surface) 78%);
+  }
+  .home__stage--sad {
+    background: linear-gradient(165deg, #16182a 0%, var(--c-surface-sunken) 80%);
+  }
+}
+
+.home__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home__star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--c-gold);
+  opacity: 0.5;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.25);
+  }
+}
+
+.home__stage-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.home__stage-badge {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 6px 13px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--c-border);
+}
+
+.home__stage-name {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.home__stage-level {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.home__mood {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--c-surface) 82%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--c-border);
+}
+
+.home__mood-icon {
+  font-size: 14px;
+}
+
+.home__mood-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+}
+
+.home__bubble {
+  position: relative;
+  width: 100%;
+  margin-top: var(--sp-3);
+}
+
+/* --- 育成ポイント --- */
+.home__feed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.home__feed-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.home__feed-value {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-faint);
+  transition: color var(--dur-base);
+}
+
+.home__feed-value--ready {
+  color: var(--c-primary);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.home__feed-unit {
+  font-size: 13px;
+  margin-left: 4px;
+  font-weight: 800;
+}
+
+/* --- 統計 --- */
+.home__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+
+.home__actions {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+/* --- 成長 --- */
+.home__growth {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.home__growth-note {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--c-border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.home__growth-note strong {
+  color: var(--c-primary);
+}
+
+.home__growth-note--ready {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border-top: none;
+  background: var(--c-gold-soft);
+  color: var(--c-text);
+  font-weight: 800;
+}
+
+/* --- 親愛度 --- */
+.home__bond {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.home__bond-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.home__bond-level {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.home__bond-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-text-muted);
+}
+
+.home__bond-hint {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--c-text-muted);
+  font-weight: 700;
+}
+
+.home__footnote {
+  text-align: center;
+  font-size: 11px;
+  color: var(--c-text-faint);
+  font-weight: 700;
+  padding-bottom: var(--sp-2);
+}
