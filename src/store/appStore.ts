@@ -12,11 +12,13 @@ import type {
   CardId,
   CardProgress,
   ChatMessage,
+  CourseId,
   Expression,
   LessonResult,
   TopicTag,
 } from '@/domain/types';
-import { CARDS, cardById } from '@/data/deck';
+import { cardById, cardsFor } from '@/data/deck';
+import { courseMetaOf } from '@/data/courses';
 import { CHAT_TOPICS, unlocksAt } from '@/data/unlocks';
 import * as srs from '@/domain/srs';
 import * as growth from '@/domain/growth';
@@ -61,6 +63,8 @@ export interface AppStore extends PersistedState, EphemeralState {
 
   // ---- 設定 ----
   updateSettings: (patch: Partial<Settings>) => void;
+  /** 学習対象言語を切り替える。進捗は言語ごとに独立して残る。 */
+  setCourse: (courseId: CourseId) => void;
   completeOnboarding: () => void;
 
   // ---- 学習 ----
@@ -109,6 +113,7 @@ function toMap(progress: Record<CardId, CardProgress>): Map<CardId, CardProgress
 }
 
 const persistedKeys: (keyof PersistedState)[] = [
+  'courseId',
   'character',
   'streak',
   'settings',
@@ -200,6 +205,19 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   updateSettings: (patch) => {
     set((state) => ({ settings: { ...state.settings, ...patch } }));
+    persist(get());
+  },
+
+  /**
+   * 学習対象言語を切り替える。
+   *
+   * 進捗はカード ID に言語の名前空間が入っているため、切り替えても
+   * 消えずに残り、戻ってくれば続きから再開できる。
+   * 一方でチャットの文脈は言語をまたぐと意味が通らないので、ここで畳む。
+   */
+  setCourse: (courseId) => {
+    if (get().courseId === courseId) return;
+    set({ courseId, activeChatTopic: null });
     persist(get());
   },
 
@@ -430,7 +448,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const state = get();
     const counters = { ...state.counters };
     const band = mood.moodBand(state.character.mood);
-    const available = chatDomain.usableCards(CARDS, toMap(state.progress), topic);
+    const available = chatDomain.usableCards(cardsFor(state.courseId), toMap(state.progress), topic);
 
     const messages: ChatMessage[] = [
       {
@@ -445,7 +463,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const prompt = chatDomain.buildPrompt(
       topic,
       available,
-      (card) => buildPromptText(card, { topic, counter: bump(counters, `prompt:${topic}`) }),
+      (card) =>
+        buildPromptText(card, {
+          topic,
+          counter: bump(counters, `prompt:${topic}`),
+          languageLabel: courseMetaOf(state.courseId).label,
+        }),
       counters[`prompt:${topic}`] ?? 0,
     );
 
@@ -476,10 +499,15 @@ export const useAppStore = create<AppStore>((set, get) => ({
     // 直近のルミの発話に紐づくカードが「期待している答え」。
     const lastPrompt = [...state.chatLog].reverse().find((m) => m.role === 'lumi' && m.cardId);
     const expectedCard = lastPrompt?.cardId ? cardById(lastPrompt.cardId) : undefined;
-    const usable = chatDomain.usableCards(CARDS, toMap(state.progress), undefined);
+    const usable = chatDomain.usableCards(cardsFor(state.courseId), toMap(state.progress), undefined);
 
     const classified = expectedCard
-      ? chatDomain.classify({ input: text, expectedCard, usableCards: usable })
+      ? chatDomain.classify({
+          input: text,
+          expectedCard,
+          usableCards: usable,
+          script: courseMetaOf(state.courseId).script,
+        })
       : ({ intent: text.trim() ? 'unknown' : 'empty', matchedCardId: null } as const);
 
     const counters = { ...state.counters };
@@ -547,11 +575,16 @@ export const useAppStore = create<AppStore>((set, get) => ({
     };
 
     // 次のお題を続けて出し、会話が途切れないようにする。
-    const available = chatDomain.usableCards(CARDS, toMap(progress), topic);
+    const available = chatDomain.usableCards(cardsFor(state.courseId), toMap(progress), topic);
     const nextPrompt = chatDomain.buildPrompt(
       topic,
       available,
-      (card) => buildPromptText(card, { topic, counter: bump(counters, `prompt:${topic}`) }),
+      (card) =>
+        buildPromptText(card, {
+          topic,
+          counter: bump(counters, `prompt:${topic}`),
+          languageLabel: courseMetaOf(state.courseId).label,
+        }),
       counters[`prompt:${topic}`] ?? 0,
     );
 
@@ -619,7 +652,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
     const state = get();
     const map = toMap(state.progress);
     return CHAT_TOPICS.map((topic) => {
-      const count = chatDomain.topicCardCount(CARDS, map, topic.id);
+      const count = chatDomain.topicCardCount(cardsFor(state.courseId), map, topic.id);
       const bondOk = state.character.bondLevel >= topic.requiredBondLevel;
       const cardsOk = count >= topic.requiredMasteredCards;
       return {
@@ -663,7 +696,7 @@ function persist(state: AppStore): void {
   storage.save(pickPersisted(state));
 }
 
-/** カード一覧はストアに持たず、データモジュールから直接参照する。 */
-export function allCards(): readonly Card[] {
-  return CARDS;
+/** 現在のコースのカード一覧。カードはストアに持たず、データモジュールから参照する。 */
+export function activeCards(state: { courseId: CourseId }): readonly Card[] {
+  return cardsFor(state.courseId);
 }

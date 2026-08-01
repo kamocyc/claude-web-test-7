@@ -12,9 +12,10 @@ import { Lumi } from '@/components/character/Lumi';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { CARDS, cardById } from '@/data/deck';
+import { cardById, cardsFor } from '@/data/deck';
+import { courseOf } from '@/data/courses';
 import { unlocksFor } from '@/data/unlocks';
-import { buildQuestions, isCorrect, normalizeAnswer } from '@/domain/lesson';
+import { buildQuestions, isCorrect, joinTokens, normalizeAnswer } from '@/domain/lesson';
 import { bondFromTotalXp } from '@/domain/bond';
 import type { GpBreakdown } from '@/domain/growth';
 import type { AnswerRecord, Question } from '@/domain/types';
@@ -42,11 +43,13 @@ interface Summary {
 
 export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
   const progress = useAppStore((s) => s.progress);
+  const courseId = useAppStore((s) => s.courseId);
   const settings = useAppStore((s) => s.settings);
   const daily = useAppStore((s) => s.daily);
   const character = useAppStore((s) => s.character);
   const completeLesson = useAppStore((s) => s.completeLesson);
 
+  const course = courseOf(courseId);
   const speechAvailable = useMemo(() => isSpeechAvailable(), []);
   const accessories = useMemo(
     () =>
@@ -59,7 +62,8 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
   // 出題は初回マウント時に 1 度だけ組み立てる。
   const [queue, setQueue] = useState<Question[]>(() =>
     buildQuestions({
-      cards: CARDS,
+      cards: cardsFor(courseId),
+      course,
       progressById: new Map(Object.entries(progress)),
       now: Date.now(),
       newCardsIntroducedToday: daily.newCardsIntroduced,
@@ -93,10 +97,10 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
   // リスニング問題は表示と同時に読み上げる。
   useEffect(() => {
     if (phase === 'answering' && question?.kind === 'listening' && question.speak) {
-      speakLearning(question.speak);
+      speakLearning(question.speak, course.speechLang);
     }
     questionStartRef.current = Date.now();
-  }, [question, phase]);
+  }, [question, phase, course.speechLang]);
 
   const finish = useCallback(() => {
     const durationMs = Date.now() - lessonStartRef.current;
@@ -136,16 +140,16 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
       setCombo((c) => (ok ? c + 1 : 0));
       setPhase('feedback');
 
-      // 正解した英語表現は必ず音で聞かせる。読めるだけでは使えないため。
+      // 正解した表現は必ず音で聞かせる。読めるだけでは使えないため。
       const card = cardById(question.cardId);
-      if (ok && card && settings.voiceEnabled) speakLearning(card.front);
+      if (ok && card && settings.voiceEnabled) speakLearning(card.front, course.speechLang);
 
       if (!ok) {
         // 末尾に再挿入。同じ問題形式で出し直す。
         setQueue((q) => [...q, { ...question, id: `${question.id}-retry${q.length}` }]);
       }
     },
-    [question, phase, settings.voiceEnabled],
+    [question, phase, settings.voiceEnabled, course.speechLang],
   );
 
   const next = useCallback(() => {
@@ -214,7 +218,7 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
           {question.kind === 'listening' ? (
             <button
               className="lesson__listen"
-              onClick={() => question.speak && speakLearning(question.speak)}
+              onClick={() => question.speak && speakLearning(question.speak, course.speechLang)}
               type="button"
             >
               <span className="lesson__listen-icon" aria-hidden="true">
@@ -239,7 +243,9 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
           <ul className="lesson__choices">
             {question.choices.map((choice) => {
               const isPicked = selected === choice;
-              const isAnswer = normalizeAnswer(choice) === normalizeAnswer(question.answer);
+              const isAnswer =
+                normalizeAnswer(choice, question.script) ===
+                normalizeAnswer(question.answer, question.script);
               const stateClass =
                 phase === 'feedback'
                   ? isAnswer
@@ -298,7 +304,7 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
             size="lg"
             fullWidth
             disabled={arranged.length === 0}
-            onClick={() => submit(arranged.join(' '))}
+            onClick={() => submit(joinTokens(arranged, question.script))}
           >
             こたえる
           </Button>
@@ -312,7 +318,7 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
 
 const KIND_LABEL: Record<Question['kind'], string> = {
   meaning: 'いみは？',
-  recall: '英語でいうと？',
+  recall: 'なんて言う？',
   arrange: 'ならべかえ',
   listening: 'リスニング',
 };

@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import { Panel, ProgressBar, StatChip } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { CARDS, UNITS } from '@/data/deck';
+import { cardsFor, unitsFor } from '@/data/deck';
 import { countDue, overallRetention, retentionOf } from '@/domain/srs';
 import { addDays, dayKeyOf, daysBetween, formatRelativeDay } from '@/domain/time';
 import type { CardProgress, CardStage } from '@/domain/types';
@@ -24,23 +24,26 @@ const STAGE_LABEL: Record<CardStage, string> = {
 
 export function StatsScreen() {
   const progress = useAppStore((s) => s.progress);
+  const courseId = useAppStore((s) => s.courseId);
   const dailyLogs = useAppStore((s) => s.dailyLogs);
   const streak = useAppStore((s) => s.streak);
   const totalStudyDays = useAppStore((s) => s.totalStudyDays);
   const character = useAppStore((s) => s.character);
 
+  const cards = cardsFor(courseId);
+  const units = unitsFor(courseId);
   const now = Date.now();
   const today = dayKeyOf(now);
   const progressMap = useMemo(() => new Map(Object.entries(progress)), [progress]);
 
   const byStage = useMemo(() => {
     const counts: Record<CardStage, number> = { new: 0, learning: 0, review: 0, mastered: 0 };
-    for (const card of CARDS) {
+    for (const card of cards) {
       const p = progressMap.get(card.id);
       counts[p?.stage ?? 'new'] += 1;
     }
     return counts;
-  }, [progressMap]);
+  }, [progressMap, cards]);
 
   const logByDay = useMemo(
     () => new Map(dailyLogs.map((l) => [l.day, l])),
@@ -61,7 +64,7 @@ export function StatsScreen() {
     return cells;
   }, [today, logByDay]);
 
-  const retention = overallRetention(CARDS, progressMap);
+  const retention = overallRetention(cards, progressMap);
   const due = countDue(progressMap, now);
   const totalAnswers = dailyLogs.reduce((s, l) => s + l.total, 0);
   const totalCorrect = dailyLogs.reduce((s, l) => s + l.correct, 0);
@@ -71,13 +74,13 @@ export function StatsScreen() {
   /** 次に復習が来るカード。「いつまた会えるか」を示す。 */
   const upcoming = useMemo(() => {
     const items: { front: string; dueAt: number }[] = [];
-    for (const card of CARDS) {
+    for (const card of cards) {
       const p = progressMap.get(card.id);
       if (!p || p.stage === 'new' || p.dueAt <= now) continue;
       items.push({ front: card.front, dueAt: p.dueAt });
     }
     return items.sort((a, b) => a.dueAt - b.dueAt).slice(0, 5);
-  }, [progressMap, now]);
+  }, [progressMap, now, cards]);
 
   return (
     <div className="stats">
@@ -131,14 +134,14 @@ export function StatsScreen() {
 
       <Panel title="ユニット">
         <ul className="stats__units">
-          {UNITS.map((unit) => {
-            const cards = unit.cardIds
+          {units.map((unit) => {
+            const unitProgress = unit.cardIds
               .map((id) => progressMap.get(id))
               .filter((p): p is CardProgress => p !== undefined);
             const value =
               unit.cardIds.length === 0
                 ? 0
-                : cards.reduce((s, p) => s + retentionOf(p), 0) / unit.cardIds.length;
+                : unitProgress.reduce((s, p) => s + retentionOf(p), 0) / unit.cardIds.length;
             return (
               <li key={unit.id} className="stats__unit">
                 <span className="stats__unit-icon" aria-hidden="true">

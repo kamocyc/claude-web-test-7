@@ -11,12 +11,13 @@ import { SpeechBubble } from '@/components/character/SpeechBubble';
 import { Button } from '@/components/ui/Button';
 import { Panel, ProgressBar, StatChip } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { CARDS } from '@/data/deck';
+import { cardsFor } from '@/data/deck';
+import { courseOf } from '@/data/courses';
 import { unlocksFor } from '@/data/unlocks';
 import { bondFromTotalXp, bondTitle } from '@/domain/bond';
 import { levelFromTotalGp, stageProgress } from '@/domain/growth';
 import { moodLabel, expressionFor } from '@/domain/mood';
-import { countDue, countMastered, countSeen } from '@/domain/srs';
+import { countDue, countMastered } from '@/domain/srs';
 import { speakAsLumi } from '@/services/speech';
 import './HomeScreen.css';
 
@@ -29,6 +30,7 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
   const character = useAppStore((s) => s.character);
   const streak = useAppStore((s) => s.streak);
   const progress = useAppStore((s) => s.progress);
+  const courseId = useAppStore((s) => s.courseId);
   const totalStudyDays = useAppStore((s) => s.totalStudyDays);
   const speech = useAppStore((s) => s.speech);
   const settings = useAppStore((s) => s.settings);
@@ -36,9 +38,16 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
   const pet = useAppStore((s) => s.pet);
 
   const progressMap = useMemo(() => new Map(Object.entries(progress)), [progress]);
+  const course = courseOf(courseId);
+  const courseCards = cardsFor(courseId);
+  // 成長段階は「おぼえたことばの総数」で決まる。コースをまたいで合算する。
   const mastered = countMastered(progressMap);
-  const seen = countSeen(progressMap);
   const due = countDue(progressMap, Date.now());
+  // 一方、デッキの消化状況は学習中のコースだけを見せる。
+  const seenInCourse = useMemo(
+    () => courseCards.filter((c) => (progressMap.get(c.id)?.stage ?? 'new') !== 'new').length,
+    [courseCards, progressMap],
+  );
 
   const level = levelFromTotalGp(character.totalGp);
   const bond = bondFromTotalXp(character.bondXp);
@@ -220,7 +229,8 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
       </Panel>
 
       <p className="home__footnote">
-        デッキ全 {CARDS.length} 語 ／ 学習に着手 {seen} 語 ／ 通算 {totalStudyDays} 日
+        {course.emoji} {course.name} ／ デッキ全 {courseCards.length} 語 ／ 学習に着手{' '}
+        {seenInCourse} 語 ／ 通算 {totalStudyDays} 日
       </p>
     </div>
   );

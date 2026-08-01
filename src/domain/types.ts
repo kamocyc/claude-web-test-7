@@ -8,6 +8,28 @@
 export type CardId = string;
 export type UnitId = string;
 
+/** 学習コース（学習対象言語）の識別子。 */
+export type CourseId = 'en' | 'zh';
+
+/**
+ * 表記体系。出題や採点の挙動を分ける唯一の軸にしている。
+ * 言語 ID で分岐すると言語を足すたびに分岐が増えるため、性質で持つ。
+ */
+export type Script = 'latin' | 'han';
+
+/**
+ * コースのうち、ドメイン計算に必要な情報だけを抜き出したもの。
+ * カード本体（`data/`）に依存せずに出題を組み立てるために分けている。
+ */
+export interface CourseMeta {
+  readonly id: CourseId;
+  /** 文中で使う言い方。「{label}でどう言う？」のように差し込む。 */
+  readonly label: string;
+  readonly script: Script;
+  /** TTS に渡す BCP 47 言語タグ。 */
+  readonly speechLang: string;
+}
+
 /** チャット話題とカードを結びつけるタグ。 */
 export type TopicTag = 'greeting' | 'mood' | 'favorite' | 'travel' | 'dream' | 'daily';
 
@@ -15,13 +37,20 @@ export type TopicTag = 'greeting' | 'mood' | 'favorite' | 'travel' | 'dream' | '
 export interface Card {
   readonly id: CardId;
   readonly unitId: UnitId;
-  /** 学習対象言語（英語）の表記。 */
+  readonly courseId: CourseId;
+  /** 学習対象言語の表記。 */
   readonly front: string;
   /** 母語（日本語）の意味。 */
   readonly back: string;
-  /** 発音のカナ表記。 */
+  /** 発音の補助表記（英語ならカナ、中国語ならピンイン）。 */
   readonly reading?: string;
   readonly kind: 'word' | 'phrase';
+  /**
+   * 並べ替え問題で使う語の区切り。
+   * 中国語のように分かち書きしない言語では、文字単位に割ると
+   * 語の学習にならないので、データ側で語の切れ目を持たせる。
+   */
+  readonly tokens?: readonly string[];
   readonly tags: readonly TopicTag[];
   /** チャットで使う際の文脈ヒント。 */
   readonly chatUsage?: string;
@@ -29,6 +58,7 @@ export interface Card {
 
 export interface Unit {
   readonly id: UnitId;
+  readonly courseId: CourseId;
   readonly title: string;
   readonly subtitle: string;
   readonly icon: string;
@@ -72,6 +102,8 @@ export interface Question {
   readonly tokens?: readonly string[];
   /** TTS で読み上げるテキスト（`listening` のみ）。 */
   readonly speak?: string;
+  /** 解答の表記体系。採点の正規化とチップの連結に使う。 */
+  readonly script: Script;
 }
 
 export interface AnswerRecord {

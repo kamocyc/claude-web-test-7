@@ -11,9 +11,11 @@ import type {
   Card,
   CardId,
   CardProgress,
+  CourseMeta,
   LessonResult,
   Question,
   QuestionKind,
+  Script,
 } from './types';
 import { isDue } from './srs';
 import { createRng, shuffle, type Rng } from './rng';
@@ -23,6 +25,8 @@ export const LESSON_SIZE = 8;
 
 export interface LessonPlanInput {
   readonly cards: readonly Card[];
+  /** 出題文の言い回しと、解答の表記体系を決める。 */
+  readonly course: CourseMeta;
   readonly progressById: ReadonlyMap<CardId, CardProgress>;
   readonly now: number;
   /** その日にすでに導入した新規カード数。 */
@@ -132,6 +136,7 @@ export function buildQuestions(input: LessonPlanInput): Question[] {
     const progress = input.progressById.get(card.id);
     const kind = pickKind(card, progress, input.speechAvailable, rng);
     const id = `${card.id}#${i}`;
+    const script = input.course.script;
 
     switch (kind) {
       case 'recall': {
@@ -141,22 +146,23 @@ export function buildQuestions(input: LessonPlanInput): Question[] {
           kind,
           cardId: card.id,
           prompt: card.back,
-          promptSub: '英語でどう言う？',
+          promptSub: `${input.course.label}でどう言う？`,
           choices,
           answer: card.front,
+          script,
         };
       }
       case 'arrange': {
-        const tokens = card.front.split(/\s+/).filter(Boolean);
         return {
           id,
           kind,
           cardId: card.id,
           prompt: card.back,
-          promptSub: '並べ替えて英文にしよう',
+          promptSub: `並べ替えて${input.course.label}の文にしよう`,
           choices: [],
           answer: card.front,
-          tokens: shuffleTokens(tokens, rng),
+          tokens: shuffleTokens(tokensOf(card, script), script, rng),
+          script,
         };
       }
       case 'listening': {
@@ -170,6 +176,8 @@ export function buildQuestions(input: LessonPlanInput): Question[] {
           choices,
           answer: card.back,
           speak: card.front,
+          // 聞き取り問題の解答は日本語の意味なので、採点は母語側の規則で行う。
+          script: 'latin',
         };
       }
       case 'meaning':
@@ -183,35 +191,65 @@ export function buildQuestions(input: LessonPlanInput): Question[] {
           promptSub: card.reading,
           choices,
           answer: card.back,
+          script: 'latin',
         };
       }
     }
   });
 }
 
+/** 並べ替えチップの連結文字。分かち書きしない言語では詰めて書く。 */
+export function joinerFor(script: Script): string {
+  return script === 'han' ? '' : ' ';
+}
+
+export function joinTokens(tokens: readonly string[], script: Script): string {
+  return tokens.join(joinerFor(script));
+}
+
+/**
+ * 並べ替えの元になる語の並び。
+ *
+ * データ側に語の切れ目があればそれを使う。無い場合、ラテン文字は空白で割り、
+ * 分かち書きしない言語は文字単位に割る（語の切れ目が無いカードは
+ * そもそも短いので、文字単位でも問題として成立する）。
+ */
+export function tokensOf(card: Card, script: Script): string[] {
+  if (card.tokens && card.tokens.length > 0) return [...card.tokens];
+  if (script === 'han') return [...card.front].filter((ch) => ch.trim().length > 0);
+  return card.front.split(/\s+/).filter(Boolean);
+}
+
 /** 並べ替えは「たまたま正解の並び」になると問題が成立しないので、必ず崩す。 */
-function shuffleTokens(tokens: readonly string[], rng: Rng): string[] {
+function shuffleTokens(tokens: readonly string[], script: Script, rng: Rng): string[] {
   if (tokens.length <= 1) return [...tokens];
-  const original = tokens.join(' ');
+  const original = joinTokens(tokens, script);
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const s = shuffle(tokens, rng);
-    if (s.join(' ') !== original) return s;
+    if (joinTokens(s, script) !== original) return s;
   }
   // 全要素が同一語などの退避ケース。
   return [...tokens].reverse();
 }
 
-/** 回答の正誤判定。表記ゆれ（大小文字・記号・連続空白）を吸収する。 */
+/** 回答の正誤判定。表記ゆれ（大小文字・記号・空白）を吸収する。 */
 export function isCorrect(question: Question, given: string): boolean {
-  return normalizeAnswer(given) === normalizeAnswer(question.answer);
+  const script = question.script;
+  return normalizeAnswer(given, script) === normalizeAnswer(question.answer, script);
 }
 
-export function normalizeAnswer(text: string): string {
-  return text
+/**
+ * 採点用の正規化。
+ *
+ * 分かち書きしない言語では空白の有無に意味が無いので、まとめて落とす。
+ * ラテン文字では語の区切りが意味を持つため、1 個の空白に潰すだけにする。
+ */
+export function normalizeAnswer(text: string, script: Script = 'latin'): string {
+  const base = text
     .trim()
     .toLowerCase()
-    .replace(/[.,!?;:'"’”“„]/g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/[.,!?;:'"’”“„、。！？，]/g, '');
+  return script === 'han' ? base.replace(/\s+/g, '') : base.replace(/\s+/g, ' ');
 }
 
 export interface ScoreInput {

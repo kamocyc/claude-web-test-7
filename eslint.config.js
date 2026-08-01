@@ -4,8 +4,15 @@ import tsparser from '@typescript-eslint/parser';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'coverage/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'dev-dist/**'] },
   js.configs.recommended,
+  {
+    // ビルド補助スクリプトは Node で動く。
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', Buffer: 'readonly', console: 'readonly' },
+    },
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: {
@@ -49,7 +56,14 @@ export default [
   {
     files: ['**/*.test.{ts,tsx}'],
     languageOptions: {
-      globals: { describe: 'readonly', it: 'readonly', expect: 'readonly' },
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        expect: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        vi: 'readonly',
+      },
     },
   },
 ];

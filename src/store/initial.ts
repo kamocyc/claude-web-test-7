@@ -1,6 +1,7 @@
 import { MOOD_INITIAL } from '@/domain/mood';
 import { initialStreak } from '@/domain/streak';
 import { dayKeyOf } from '@/domain/time';
+import { DEFAULT_COURSE_ID } from '@/data/courses';
 import type { DailyCounters, PersistedState, Settings } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,6 +28,7 @@ export function emptyDailyCounters(day: string): DailyCounters {
 export function createInitialState(now = Date.now()): PersistedState {
   const day = dayKeyOf(now);
   return {
+    courseId: DEFAULT_COURSE_ID,
     character: {
       mood: MOOD_INITIAL,
       totalGp: 0,

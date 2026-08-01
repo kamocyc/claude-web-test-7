@@ -1,61 +1,77 @@
 /*
  * デザイントークン。
  * 色・角丸・影・モーションはすべてここで定義し、コンポーネント側では変数のみを使う。
+ *
+ * 配色はピンク〜パステルを基調にした「やわらかい」トーン。
+ * ただし可読性は犠牲にしない。文字色は必ず十分に濃い色を使い、
+ * 淡いピンクは面（背景・枠・装飾）にだけ使う。
  */
 
 :root {
   color-scheme: light dark;
 
   /* --- 面 --- */
-  --c-bg: #fdf7ff;
-  --c-bg-deep: #f4ecff;
+  --c-bg: #fff5fa;
+  --c-bg-deep: #ffe9f3;
   --c-surface: #ffffff;
-  --c-surface-alt: #f7f2ff;
-  --c-surface-sunken: #efe8fb;
-  --c-border: #e6dcf7;
-  --c-border-strong: #d3c4ef;
+  --c-surface-alt: #fff2f8;
+  --c-surface-sunken: #ffe4ef;
+  --c-border: #ffdcea;
+  --c-border-strong: #ffbdd7;
 
   /* --- 文字 --- */
-  --c-text: #2c2140;
-  --c-text-muted: #6d6086;
-  --c-text-faint: #9b90b3;
+  --c-text: #4a2639;
+  --c-text-muted: #8a5c73;
+  --c-text-faint: #b98ba3;
   --c-text-on-primary: #ffffff;
 
   /* --- ブランド --- */
-  --c-primary: #7c5cff;
-  --c-primary-strong: #6544e8;
-  --c-primary-soft: #ece5ff;
-  --c-accent: #ff8fb1;
-  --c-accent-soft: #ffe6ee;
+  /* 面・装飾用のかわいいピンク。 */
+  --c-primary: #f4599f;
+  /* 小さい文字や枠に使う濃いめのピンク。 */
+  --c-primary-strong: #d43b83;
+  --c-primary-soft: #ffe3f0;
+  /* 差し色のパステルラベンダー。 */
+  --c-accent: #a58cff;
+  --c-accent-soft: #ede7ff;
+  /* パステルの補助色。グラフや装飾に使う。 */
+  --c-mint: #6fd6c0;
+  --c-mint-soft: #d9f7f1;
+  --c-sky: #7cc4f5;
+  --c-sky-soft: #ddf0ff;
+  --c-butter: #ffd98e;
 
   /* --- 意味色 --- */
-  --c-success: #1fa87c;
-  --c-success-soft: #d9f5ec;
-  --c-danger: #e8494a;
-  --c-danger-soft: #ffe3e3;
-  --c-gold: #e8a317;
-  --c-gold-soft: #fff2d6;
-  --c-info: #3d8ce0;
+  --c-success: #16a37b;
+  --c-success-soft: #d6f7ec;
+  --c-danger: #e8446b;
+  --c-danger-soft: #ffe1e8;
+  --c-gold: #e09422;
+  --c-gold-soft: #fff0d6;
+  --c-info: #4a92dd;
 
   /* --- ルミの体色 --- */
-  --lumi-body-1: #dcd0ff;
-  --lumi-body-2: #a98cff;
-  --lumi-body-3: #7c5cff;
-  --lumi-cheek: #ff9dbb;
-  --lumi-eye: #2b1c4a;
-  --lumi-glow: #c9b8ff;
+  --lumi-body-1: #ffe6f2;
+  --lumi-body-2: #ffabd0;
+  --lumi-body-3: #ff7bb0;
+  --lumi-cheek: #ff6f96;
+  --lumi-eye: #4a2639;
+  --lumi-glow: #ffb6d6;
+  --lumi-leaf-1: #9fe3bd;
+  --lumi-leaf-2: #7ed3a3;
+  --lumi-leaf-3: #61bd8b;
 
   /* --- 角丸 --- */
-  --r-sm: 8px;
-  --r-md: 14px;
-  --r-lg: 22px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
   --r-full: 999px;
 
   /* --- 影 --- */
-  --shadow-sm: 0 1px 2px rgba(44, 33, 64, 0.06), 0 2px 6px rgba(44, 33, 64, 0.05);
-  --shadow-md: 0 2px 6px rgba(44, 33, 64, 0.07), 0 10px 24px rgba(44, 33, 64, 0.08);
-  --shadow-lg: 0 8px 20px rgba(44, 33, 64, 0.1), 0 24px 56px rgba(44, 33, 64, 0.12);
-  --shadow-glow: 0 0 40px rgba(124, 92, 255, 0.28);
+  --shadow-sm: 0 1px 2px rgba(180, 82, 130, 0.08), 0 2px 6px rgba(180, 82, 130, 0.07);
+  --shadow-md: 0 2px 6px rgba(180, 82, 130, 0.09), 0 10px 24px rgba(180, 82, 130, 0.1);
+  --shadow-lg: 0 8px 20px rgba(180, 82, 130, 0.12), 0 24px 56px rgba(180, 82, 130, 0.14);
+  --shadow-glow: 0 0 40px rgba(255, 123, 176, 0.32);
 
   /* --- 間隔 --- */
   --sp-1: 4px;
@@ -83,41 +99,52 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-bg: #14101c;
-    --c-bg-deep: #0e0a16;
-    --c-surface: #1e1830;
-    --c-surface-alt: #261e3c;
-    --c-surface-sunken: #181227;
-    --c-border: #322748;
-    --c-border-strong: #443761;
+    /* 暗所でもピンクの気配を残すため、無彩色ではなく赤紫寄りの暗色にする。 */
+    --c-bg: #1d1220;
+    --c-bg-deep: #150c18;
+    --c-surface: #2a1b2e;
+    --c-surface-alt: #35223a;
+    --c-surface-sunken: #221527;
+    --c-border: #442b48;
+    --c-border-strong: #5d3a60;
 
-    --c-text: #f0eaff;
-    --c-text-muted: #b0a4cc;
-    --c-text-faint: #7d7199;
-    --c-text-on-primary: #ffffff;
+    --c-text: #ffeaf5;
+    --c-text-muted: #d3a8c1;
+    --c-text-faint: #a27892;
+    --c-text-on-primary: #3a0f27;
 
-    --c-primary: #a894ff;
-    --c-primary-strong: #bcadff;
-    --c-primary-soft: #2c2347;
-    --c-accent: #ff9dbb;
-    --c-accent-soft: #3d2436;
+    --c-primary: #ff9ec8;
+    --c-primary-strong: #ffb9d6;
+    --c-primary-soft: #46203c;
+    --c-accent: #c0aeff;
+    --c-accent-soft: #322a52;
+    --c-mint: #8fe3d1;
+    --c-mint-soft: #1c3b37;
+    --c-sky: #9ed4ff;
+    --c-sky-soft: #1d3247;
+    --c-butter: #ffe0a8;
 
-    --c-success: #4fd6a8;
-    --c-success-soft: #14342a;
-    --c-danger: #ff8585;
-    --c-danger-soft: #3a1e22;
-    --c-gold: #ffcf6b;
-    --c-gold-soft: #3a2f16;
-    --c-info: #74b3f5;
+    --c-success: #5cd9b0;
+    --c-success-soft: #12352b;
+    --c-danger: #ff8ba3;
+    --c-danger-soft: #3d1c26;
+    --c-gold: #ffcf7b;
+    --c-gold-soft: #3b2c17;
+    --c-info: #86bff0;
 
-    --lumi-body-1: #b9a6ff;
-    --lumi-body-2: #8f70f5;
-    --lumi-body-3: #6b4de0;
-    --lumi-glow: #8f70f5;
+    --lumi-body-1: #ffc3de;
+    --lumi-body-2: #ff8fbd;
+    --lumi-body-3: #e8639b;
+    --lumi-cheek: #ff7a9e;
+    --lumi-eye: #35152a;
+    --lumi-glow: #ff8fbd;
+    --lumi-leaf-1: #a5e6c3;
+    --lumi-leaf-2: #7ed3a3;
+    --lumi-leaf-3: #5aa87f;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.36);
     --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.45), 0 24px 56px rgba(0, 0, 0, 0.5);
-    --shadow-glow: 0 0 48px rgba(168, 148, 255, 0.35);
+    --shadow-glow: 0 0 48px rgba(255, 158, 200, 0.35);
   }
 }

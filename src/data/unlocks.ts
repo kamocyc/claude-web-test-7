@@ -45,7 +45,7 @@ export const UNLOCKS: readonly Unlock[] = [
     kind: 'topic',
     bondLevel: 2,
     name: '話題「今日の気分」',
-    description: 'その日の気持ちを英語で伝えあえる',
+    description: 'その日の気持ちを学習中のことばで伝えあえる',
     line: 'ねえ、今日はどんな気分？わたしにも教えて。',
   },
   {

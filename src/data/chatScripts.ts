@@ -8,35 +8,38 @@
 import type { Card, ChatIntent, Expression, MoodBand, TopicTag } from '@/domain/types';
 import { pickRotating } from '@/domain/rng';
 
-/** トピックごとの、ルミからの問いかけ。`{card}` は期待カードの日本語意味に置換。 */
+/**
+ * トピックごとの、ルミからの問いかけ。
+ * `{back}` は期待カードの日本語意味、`{lang}` は学習中の言語名に置換する。
+ */
 const PROMPTS: Record<TopicTag, readonly string[]> = {
   greeting: [
-    '朝だね！「{back}」って、英語でなんて言うんだっけ？',
+    '朝だね！「{back}」って、{lang}でなんて言うんだっけ？',
     'ねえ、{usage}のことば、わたしに言ってみて？',
     '「{back}」…この言い方、覚えてる？',
   ],
   mood: [
-    '今日はどんな気分？「{back}」って気持ちなら、英語でどう言う？',
+    '今日はどんな気分？「{back}」って気持ちなら、{lang}でどう言う？',
     'ねえ、いまの気持ち…「{back}」だったら、なんて言うの？',
     'わたしは今ごきげん！きみが「{back}」なら、どう伝える？',
   ],
   favorite: [
-    'きみの好きなもの、教えて。「{back}」って英語でどう言うんだっけ？',
+    'きみの好きなもの、教えて。「{back}」って{lang}でどう言うんだっけ？',
     'わたしね、光るものが好き。きみは？「{back}」なら、なんて言う？',
-    '「{back}」…これ、好き？英語で言ってみて！',
+    '「{back}」…これ、好き？{lang}で言ってみて！',
   ],
   travel: [
-    'いつか遠くへ行くなら、「{back}」は言えなきゃだよね。どう言う？',
-    '知らない街にいると思って…「{back}」って、英語でなんて言う？',
+    'いつか遠くへ行くなら、「{back}」は言えなきゃだよね。{lang}でどう言う？',
+    '知らない街にいると思って…「{back}」って、{lang}でなんて言う？',
     'ここが空港だったら、「{back}」ってどう伝える？',
   ],
   dream: [
-    'ねえ、まじめな話。「{back}」って、英語でどう言うのか知ってる？',
+    'ねえ、まじめな話。「{back}」って、{lang}でどう言うのか知ってる？',
     'いつかの話をしよう。「{back}」…言ってみて？',
     'わたしの夢はね、ずっときみといること。きみは？「{back}」って言える？',
   ],
   daily: [
-    '「{back}」って、英語でどう言うんだっけ？',
+    '「{back}」って、{lang}でどう言うんだっけ？',
     'まいにち使うことばだよ。「{back}」、言ってみて！',
     'ふつうの日のことば。「{back}」は？',
   ],
@@ -91,14 +94,17 @@ const HIGH_BOND_EXPECTED: readonly ChatReply[] = [
 export interface PromptContext {
   readonly topic: TopicTag;
   readonly counter: number;
+  /** 学習中の言語名（「英語」「中国語」）。 */
+  readonly languageLabel: string;
 }
 
 /** ルミからの問いかけ文を作る。 */
 export function buildPromptText(card: Card, ctx: PromptContext): string {
   const pool = PROMPTS[ctx.topic] ?? PROMPTS.daily;
-  const template = pickRotating(pool, ctx.counter) ?? '「{back}」って、英語でどう言う？';
+  const template = pickRotating(pool, ctx.counter) ?? '「{back}」って、{lang}でどう言う？';
   return template
     .replace('{back}', card.back)
+    .replace('{lang}', ctx.languageLabel)
     .replace('{usage}', card.chatUsage ?? 'こういうとき');
 }
 

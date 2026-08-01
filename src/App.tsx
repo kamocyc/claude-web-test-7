@@ -15,6 +15,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { EventOverlay } from './components/EventOverlay';
 import { ReminderBanner } from './components/ReminderBanner';
+import { UpdateToast } from './components/UpdateToast';
 import { useReminder } from './hooks/useReminder';
 import { useAppStore } from './store/appStore';
 import { unlocksFor } from './data/unlocks';
@@ -42,7 +43,22 @@ const TAB_TITLE: Record<Tab, string> = {
   settings: '設定',
 };
 
+/**
+ * ルート。
+ *
+ * Service Worker の登録は `UpdateToast` の中で行うため、画面の分岐より
+ * 外側に置く。オンボーディング中やレッスン中でも登録が走るようにするため。
+ */
 export function App() {
+  return (
+    <>
+      <UpdateToast />
+      <AppShell />
+    </>
+  );
+}
+
+function AppShell() {
   const onboarded = useAppStore((s) => s.onboarded);
   const settings = useAppStore((s) => s.settings);
   const character = useAppStore((s) => s.character);

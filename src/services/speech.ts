@@ -14,8 +14,13 @@ export interface SpeakOptions {
 
 /** ルミの声。小さくて明るい声を作るためピッチを上げる。 */
 export const LUMI_VOICE: SpeakOptions = { lang: 'ja-JP', pitch: 1.6, rate: 1.02, volume: 1 };
-/** 学習対象言語の読み上げ。聞き取りやすさ優先で少し遅く。 */
-export const LEARNING_VOICE: SpeakOptions = { lang: 'en-US', pitch: 1, rate: 0.85, volume: 1 };
+/**
+ * 学習対象言語の読み上げ。聞き取りやすさ優先で少し遅く。
+ * 言語はコースごとに変わるので、呼び出し側から渡す。
+ */
+export function learningVoice(lang: string): SpeakOptions {
+  return { lang, pitch: 1, rate: 0.85, volume: 1 };
+}
 
 function synth(): SpeechSynthesis | null {
   if (typeof window === 'undefined') return null;
@@ -91,6 +96,6 @@ export function speakAsLumi(text: string): boolean {
   return speak(text, LUMI_VOICE);
 }
 
-export function speakLearning(text: string): boolean {
-  return speak(text, LEARNING_VOICE);
+export function speakLearning(text: string, lang: string): boolean {
+  return speak(text, learningVoice(lang));
 }

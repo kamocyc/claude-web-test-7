@@ -51,9 +51,10 @@
   height: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
-  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
-  backdrop-filter: blur(16px);
+  /* 半透明にすると、下を流れる本文がアイコンに重なって読みづらい。不透明にする。 */
+  background: var(--c-surface);
   border-top: 1px solid var(--c-border);
+  box-shadow: 0 -6px 20px color-mix(in srgb, var(--c-primary) 10%, transparent);
 }
 
 .tabbar__item {

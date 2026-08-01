@@ -1,5 +1,6 @@
 .codex {
   display: grid;
+  min-width: 0;
   gap: var(--sp-4);
   padding-bottom: var(--sp-4);
 }
@@ -28,6 +29,8 @@
 .codex__stages {
   display: flex;
   gap: var(--sp-2);
+  /* グリッドの子は既定で内容幅まで広がる。0 を許して初めて横スクロールになる。 */
+  min-width: 0;
   overflow-x: auto;
   padding-bottom: var(--sp-2);
   scrollbar-width: thin;

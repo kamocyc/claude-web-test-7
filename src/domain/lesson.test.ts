@@ -1,13 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { buildQuestions, isCorrect, normalizeAnswer, scoreLesson, selectCards } from './lesson';
+import {
+  buildQuestions,
+  isCorrect,
+  joinTokens,
+  normalizeAnswer,
+  scoreLesson,
+  selectCards,
+  tokensOf,
+} from './lesson';
 import { createProgress, review } from './srs';
-import type { Card, CardProgress } from './types';
+import type { Card, CardProgress, CourseMeta } from './types';
 import { MS_PER_DAY } from './time';
 
 const T0 = new Date(2026, 7, 1, 12, 0, 0).getTime();
 
+const EN: CourseMeta = { id: 'en', label: '英語', script: 'latin', speechLang: 'en-US' };
+
 function card(id: string, front: string, back: string, kind: Card['kind'] = 'word'): Card {
-  return { id, unitId: 'u1', front, back, kind, tags: ['daily'] };
+  return { id, unitId: 'u1', courseId: 'en', front, back, kind, tags: ['daily'] };
 }
 
 const CARDS: Card[] = [
@@ -26,6 +36,7 @@ const CARDS: Card[] = [
 function baseInput(overrides: Partial<Parameters<typeof selectCards>[0]> = {}) {
   return {
     cards: CARDS,
+    course: EN,
     progressById: new Map<string, CardProgress>(),
     now: T0,
     newCardsIntroducedToday: 0,
@@ -200,5 +211,123 @@ describe('scoreLesson', () => {
     });
     expect(r.maxCombo).toBe(0);
     expect(r.firstTryCorrect).toBe(0);
+  });
+});
+
+// --- 分かち書きしない言語（中国語）の扱い ---
+
+const ZH: CourseMeta = { id: 'zh', label: '中国語', script: 'han', speechLang: 'zh-CN' };
+
+function zhCard(id: string, front: string, back: string, tokens?: readonly string[]): Card {
+  return {
+    id,
+    unitId: 'zh-u1',
+    courseId: 'zh',
+    front,
+    back,
+    kind: 'phrase',
+    tokens,
+    tags: ['daily'],
+  };
+}
+
+const ZH_CARDS: Card[] = [
+  zhCard('z1', '我很好', '元気だよ', ['我', '很', '好']),
+  zhCard('z2', '我累了', 'つかれたよ', ['我', '累', '了']),
+  zhCard('z3', '你好吗', '元気ですか？', ['你', '好', '吗']),
+  zhCard('z4', '早上好', 'おはよう', ['早上', '好']),
+  zhCard('z5', '我想去', '行きたい', ['我', '想', '去']),
+  zhCard('z6', '未来', 'みらい'),
+  zhCard('z7', '音乐', 'おんがく'),
+  zhCard('z8', '咖啡', 'コーヒー'),
+];
+
+describe('tokensOf', () => {
+  it('データに語の切れ目があればそれを使う', () => {
+    expect(tokensOf(ZH_CARDS[0]!, 'han')).toEqual(['我', '很', '好']);
+  });
+
+  it('切れ目が無ければ、漢字は文字単位に割る', () => {
+    expect(tokensOf(ZH_CARDS[5]!, 'han')).toEqual(['未', '来']);
+  });
+
+  it('ラテン文字は空白で割る', () => {
+    expect(tokensOf(card('x', 'Good morning', 'おはよう', 'phrase'), 'latin')).toEqual([
+      'Good',
+      'morning',
+    ]);
+  });
+});
+
+describe('joinTokens', () => {
+  it('漢字は詰めて、ラテン文字は空白でつなぐ', () => {
+    expect(joinTokens(['我', '很', '好'], 'han')).toBe('我很好');
+    expect(joinTokens(['Good', 'morning'], 'latin')).toBe('Good morning');
+  });
+});
+
+describe('normalizeAnswer（表記体系ごと）', () => {
+  it('漢字では空白の有無を無視する', () => {
+    expect(normalizeAnswer('我 很 好', 'han')).toBe(normalizeAnswer('我很好', 'han'));
+  });
+
+  it('ラテン文字では語の区切りを保つ', () => {
+    expect(normalizeAnswer('good  morning', 'latin')).toBe('good morning');
+    expect(normalizeAnswer('goodmorning', 'latin')).not.toBe(normalizeAnswer('good morning', 'latin'));
+  });
+
+  it('全角の句読点も落とす', () => {
+    expect(normalizeAnswer('你好吗？', 'han')).toBe('你好吗');
+  });
+});
+
+describe('buildQuestions（中国語）', () => {
+  const input = {
+    cards: ZH_CARDS,
+    course: ZH,
+    progressById: new Map<string, CardProgress>(),
+    now: T0,
+    newCardsIntroducedToday: 0,
+    dailyNewCardLimit: 10,
+    speechAvailable: false,
+    seed: 7,
+  };
+
+  it('出題文にコース名が入る', () => {
+    const learned = new Map<string, CardProgress>();
+    for (const c of ZH_CARDS) learned.set(c.id, review(createProgress(c.id), true, T0 - MS_PER_DAY * 3));
+    const qs = buildQuestions({ ...input, progressById: learned });
+    const recalls = qs.filter((q) => q.kind === 'recall');
+    for (const q of recalls) expect(q.promptSub).toContain('中国語');
+  });
+
+  it('解答の表記体系がカードのものになる', () => {
+    const qs = buildQuestions(input);
+    for (const q of qs) {
+      // 意味・リスニングの解答は日本語なので latin 側の規則で採点する。
+      const expected = q.kind === 'recall' || q.kind === 'arrange' ? 'han' : 'latin';
+      expect(q.script).toBe(expected);
+    }
+  });
+
+  it('並べ替えは語のまとまりで割られ、詰めて連結すると正解になる', () => {
+    const learned = new Map<string, CardProgress>();
+    for (const c of ZH_CARDS) learned.set(c.id, review(createProgress(c.id), true, T0 - MS_PER_DAY * 3));
+    const qs = buildQuestions({ ...input, progressById: learned, speechAvailable: false });
+    const arrange = qs.find((q) => q.kind === 'arrange');
+    if (!arrange) return; // 出題形式は確率的なので、出なければ検証をスキップする
+
+    const chips = arrange.tokens ?? [];
+    // 提示された並びは崩れている（そのまま出したら問題にならない）。
+    expect(joinTokens(chips, 'han')).not.toBe(arrange.answer);
+    // チップを全部使えば必ず正解の文字列を作れる。
+    expect([...chips].sort().join('')).toBe([...arrange.answer].sort().join(''));
+    expect(isCorrect(arrange, arrange.answer)).toBe(true);
+  });
+
+  it('空白を入れて答えても正解になる', () => {
+    const q = buildQuestions(input).find((x) => x.script === 'han');
+    if (!q) return;
+    expect(isCorrect(q, [...q.answer].join(' '))).toBe(true);
   });
 });

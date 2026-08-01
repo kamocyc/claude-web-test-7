@@ -9,7 +9,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Lumi } from '@/components/character/Lumi';
 import { Button } from '@/components/ui/Button';
 import { useAppStore } from '@/store/appStore';
-import { CARDS, cardById } from '@/data/deck';
+import { cardById, cardsFor } from '@/data/deck';
+import { courseOf } from '@/data/courses';
 import { unlocksFor } from '@/data/unlocks';
 import { notEnoughCardsLine } from '@/data/chatScripts';
 import { bondFromTotalXp } from '@/domain/bond';
@@ -24,12 +25,14 @@ export function ChatScreen() {
   const activeTopic = useAppStore((s) => s.activeChatTopic);
   const character = useAppStore((s) => s.character);
   const progress = useAppStore((s) => s.progress);
+  const courseId = useAppStore((s) => s.courseId);
   const settings = useAppStore((s) => s.settings);
   const openChat = useAppStore((s) => s.openChat);
   const sendChat = useAppStore((s) => s.sendChat);
   const clearChatLog = useAppStore((s) => s.clearChatLog);
   const topics = useAppStore((s) => s.availableTopics)();
 
+  const course = courseOf(courseId);
   const [freeText, setFreeText] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +54,7 @@ export function ChatScreen() {
   /** 選択肢はトピック内の習得済みカードから作る。 */
   const choices = useMemo(() => {
     if (!activeTopic || !expectedCardId) return [];
-    const pool = usableCards(CARDS, progressMap, activeTopic);
+    const pool = usableCards(cardsFor(courseId), progressMap, activeTopic);
     const expected = cardById(expectedCardId);
     if (!expected) return pool.slice(0, 4);
 
@@ -60,7 +63,7 @@ export function ChatScreen() {
     // 正解の位置が固定されないよう、カード ID から決まる量だけ回す。
     const offset = expected.id.length % all.length;
     return [...all.slice(offset), ...all.slice(0, offset)];
-  }, [activeTopic, expectedCardId, progressMap]);
+  }, [activeTopic, expectedCardId, progressMap, courseId]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -164,7 +167,7 @@ export function ChatScreen() {
               {m.role === 'player' && m.cardId && (
                 <button
                   className="chat__speak"
-                  onClick={() => speakLearning(m.text)}
+                  onClick={() => speakLearning(m.text, course.speechLang)}
                   type="button"
                   aria-label="発音を聞く"
                 >

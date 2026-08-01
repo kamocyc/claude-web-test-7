@@ -16,16 +16,21 @@ import {
 } from '@/services/notifications';
 import { isSpeechAvailable, speakAsLumi } from '@/services/speech';
 import { CHARACTER_NAME } from '@/data/characterLines';
+import { COURSES } from '@/data/courses';
+import { useInstallPrompt } from '@/hooks/usePwa';
 import './SettingsScreen.css';
 
 const NEW_CARD_OPTIONS = [5, 10, 20] as const;
 
 export function SettingsScreen() {
   const settings = useAppStore((s) => s.settings);
+  const courseId = useAppStore((s) => s.courseId);
+  const setCourse = useAppStore((s) => s.setCourse);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const reset = useAppStore((s) => s.reset);
   const streak = useAppStore((s) => s.streak);
 
+  const { canInstall, installed, install } = useInstallPrompt();
   const [permission, setPermission] = useState(() => notificationSupport());
   const [confirmingReset, setConfirmingReset] = useState(false);
 
@@ -43,6 +48,33 @@ export function SettingsScreen() {
 
   return (
     <div className="settings">
+      <Panel title="学習することば">
+        <p className="settings__lead">
+          いつでも切り替えられます。おぼえたことばは言語ごとに別々に記録されるので、
+          戻ってくれば続きから再開できます。
+        </p>
+        <div className="settings__courses" role="radiogroup" aria-label="学習する言語">
+          {COURSES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={c.id === courseId}
+              className={`settings__course ${c.id === courseId ? 'settings__course--on' : ''}`}
+              onClick={() => setCourse(c.id)}
+            >
+              <span className="settings__course-emoji" aria-hidden="true">
+                {c.emoji}
+              </span>
+              <span className="settings__course-name">{c.name}</span>
+              <span className="settings__course-meta">
+                {c.cards.length} 語 ／ 読みは{c.readingLabel}
+              </span>
+            </button>
+          ))}
+        </div>
+      </Panel>
+
       <Panel title="リマインド">
         <p className="settings__lead">
           ストリークが切れそうな時間になると、{CHARACTER_NAME}が呼びかけてくれます。
@@ -162,6 +194,28 @@ export function SettingsScreen() {
             label="動きを減らす"
           />
         </div>
+      </Panel>
+
+      <Panel title="アプリ">
+        <p className="settings__lead">
+          ホーム画面に置くと、ふつうのアプリのように開けます。
+          一度ひらけばオフラインでも動くので、電波のない場所でも学習できます。
+        </p>
+        {installed ? (
+          <div className="settings__note">
+            <span aria-hidden="true">📱</span>
+            アプリとしてインストール済みです。
+          </div>
+        ) : canInstall ? (
+          <Button variant="secondary" fullWidth onClick={() => void install()}>
+            ホーム画面に追加する
+          </Button>
+        ) : (
+          <div className="settings__note">
+            <span aria-hidden="true">💡</span>
+            iOS は Safari の共有メニューから「ホーム画面に追加」を選んでください。
+          </div>
+        )}
       </Panel>
 
       <Panel title="データ">

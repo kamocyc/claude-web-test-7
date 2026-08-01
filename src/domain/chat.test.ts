@@ -8,6 +8,7 @@ const T0 = new Date(2026, 7, 1, 12, 0, 0).getTime();
 const hello: Card = {
   id: 'hello',
   unitId: 'u1',
+  courseId: 'en',
   front: 'Hello',
   back: 'こんにちは',
   kind: 'word',
@@ -16,6 +17,7 @@ const hello: Card = {
 const morning: Card = {
   id: 'morning',
   unitId: 'u1',
+  courseId: 'en',
   front: 'Good morning',
   back: 'おはよう',
   kind: 'phrase',
@@ -24,6 +26,7 @@ const morning: Card = {
 const fine: Card = {
   id: 'fine',
   unitId: 'u2',
+  courseId: 'en',
   front: "I'm fine",
   back: '元気だよ',
   kind: 'phrase',
@@ -43,16 +46,16 @@ function learned(ids: readonly string[]): Map<string, CardProgress> {
 
 describe('classify', () => {
   it('期待どおりのフレーズを expected と判定する', () => {
-    const r = classify({ input: 'Hello', expectedCard: hello, usableCards: ALL });
+    const r = classify({ input: 'Hello', expectedCard: hello, usableCards: ALL, script: 'latin' });
     expect(r.intent).toBe('expected');
     expect(r.matchedCardId).toBe('hello');
   });
 
   it('大小文字や記号のゆれを吸収する', () => {
-    expect(classify({ input: '  HELLO!  ', expectedCard: hello, usableCards: ALL }).intent).toBe(
+    expect(classify({ input: '  HELLO!  ', expectedCard: hello, usableCards: ALL, script: 'latin' }).intent).toBe(
       'expected',
     );
-    expect(classify({ input: 'im fine', expectedCard: fine, usableCards: ALL }).intent).toBe(
+    expect(classify({ input: 'im fine', expectedCard: fine, usableCards: ALL, script: 'latin' }).intent).toBe(
       'expected',
     );
   });
@@ -62,12 +65,13 @@ describe('classify', () => {
       input: 'Good morning, Lumi!',
       expectedCard: morning,
       usableCards: ALL,
+      script: 'latin',
     });
     expect(r.intent).toBe('expected');
   });
 
   it('習得済みの別フレーズは knownAlternative になる', () => {
-    const r = classify({ input: 'Good morning', expectedCard: hello, usableCards: ALL });
+    const r = classify({ input: 'Good morning', expectedCard: hello, usableCards: ALL, script: 'latin' });
     expect(r.intent).toBe('knownAlternative');
     expect(r.matchedCardId).toBe('morning');
   });
@@ -77,13 +81,14 @@ describe('classify', () => {
       input: 'supercalifragilistic',
       expectedCard: hello,
       usableCards: ALL,
+      script: 'latin',
     });
     expect(r.intent).toBe('unknown');
     expect(r.matchedCardId).toBeNull();
   });
 
   it('空入力は empty', () => {
-    expect(classify({ input: '   ', expectedCard: hello, usableCards: ALL }).intent).toBe('empty');
+    expect(classify({ input: '   ', expectedCard: hello, usableCards: ALL, script: 'latin' }).intent).toBe('empty');
   });
 
   it('語の重なりが十分あれば正解とみなす', () => {
@@ -92,6 +97,7 @@ describe('classify', () => {
       input: 'morning good',
       expectedCard: morning,
       usableCards: ALL,
+      script: 'latin',
     });
     expect(r.intent).toBe('expected');
   });
@@ -160,5 +166,76 @@ describe('buildPrompt', () => {
   it('問いかけ文が生成関数どおりになる', () => {
     const p = buildPrompt('greeting', [hello], text, 0)!;
     expect(p.text).toBe('「こんにちは」は？');
+  });
+});
+
+// --- 分かち書きしない言語（中国語）の扱い ---
+
+const zhHello: Card = {
+  id: 'zh-hello',
+  unitId: 'zh-u1',
+  courseId: 'zh',
+  front: '你好',
+  back: 'こんにちは',
+  kind: 'word',
+  tags: ['greeting'],
+};
+const zhMorning: Card = {
+  id: 'zh-morning',
+  unitId: 'zh-u1',
+  courseId: 'zh',
+  front: '早上好',
+  back: 'おはよう',
+  kind: 'phrase',
+  tags: ['greeting'],
+};
+
+const ZH_ALL = [zhHello, zhMorning];
+
+describe('classify（中国語）', () => {
+  it('そのままの入力を expected と判定する', () => {
+    const r = classify({ input: '你好', expectedCard: zhHello, usableCards: ZH_ALL, script: 'han' });
+    expect(r.intent).toBe('expected');
+  });
+
+  it('空白を挟んで入力しても拾う', () => {
+    const r = classify({
+      input: '早 上 好',
+      expectedCard: zhMorning,
+      usableCards: ZH_ALL,
+      script: 'han',
+    });
+    expect(r.intent).toBe('expected');
+  });
+
+  it('文中に含まれていれば拾う（2 文字から包含とみなす）', () => {
+    const r = classify({
+      input: '你好，露米！',
+      expectedCard: zhHello,
+      usableCards: ZH_ALL,
+      script: 'han',
+    });
+    expect(r.intent).toBe('expected');
+  });
+
+  it('習得済みの別フレーズは knownAlternative になる', () => {
+    const r = classify({
+      input: '早上好',
+      expectedCard: zhHello,
+      usableCards: ZH_ALL,
+      script: 'han',
+    });
+    expect(r.intent).toBe('knownAlternative');
+    expect(r.matchedCardId).toBe('zh-morning');
+  });
+
+  it('関係のない入力は unknown', () => {
+    const r = classify({
+      input: '再见',
+      expectedCard: zhHello,
+      usableCards: ZH_ALL,
+      script: 'han',
+    });
+    expect(r.intent).toBe('unknown');
   });
 });

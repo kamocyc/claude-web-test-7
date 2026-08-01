@@ -1,0 +1,106 @@
+.update-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  /* リマインドバナーと重ならないよう、更新の知らせは上から出す。 */
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  z-index: 60;
+
+  width: min(calc(100vw - 24px), var(--app-max-width));
+  display: grid;
+  align-items: center;
+  gap: var(--sp-3);
+
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 2px solid var(--c-primary);
+  box-shadow: var(--shadow-lg);
+  animation: fade-down var(--dur-slow) var(--ease-pop);
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.update-toast--refresh {
+  grid-template-columns: auto 1fr auto;
+}
+
+.update-toast--offline {
+  grid-template-columns: auto 1fr auto;
+  border-color: var(--c-success);
+  background: linear-gradient(140deg, var(--c-success-soft), var(--c-surface) 65%);
+}
+
+.update-toast__lumi {
+  flex-shrink: 0;
+  margin: -10px 0 -8px;
+}
+
+.update-toast__icon {
+  font-size: 18px;
+}
+
+.update-toast__body {
+  min-width: 0;
+}
+
+.update-toast__title {
+  font-size: 13.5px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+
+.update-toast__text {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--c-text-muted);
+}
+
+.update-toast__actions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.update-toast__later {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-faint);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+}
+
+.update-toast__later:hover {
+  background: var(--c-surface-alt);
+  color: var(--c-text);
+}
+
+/* 狭い画面では 3 カラムに収めるとボタンが潰れるので、操作を下段へ回す。 */
+@media (max-width: 520px) {
+  .update-toast--refresh {
+    grid-template-columns: auto 1fr;
+    row-gap: var(--sp-2);
+  }
+
+  .update-toast--refresh .update-toast__actions {
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .update-toast--refresh .update-toast__actions .btn {
+    order: 2;
+  }
+}

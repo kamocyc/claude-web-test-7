@@ -9,7 +9,7 @@
  * 綴りが少し違っても、意図が伝わっていれば拾って褒める。
  */
 
-import type { Card, CardId, CardProgress, ChatIntent, TopicTag } from './types';
+import type { Card, CardId, CardProgress, ChatIntent, Script, TopicTag } from './types';
 import { normalizeAnswer } from './lesson';
 
 export interface ChatPrompt {
@@ -27,6 +27,8 @@ export interface ClassifyInput {
   readonly expectedCard: Card;
   /** チャットで使用可能な（習得済みの）カード。 */
   readonly usableCards: readonly Card[];
+  /** 学習対象言語の表記体系。判定の緩め方が変わる。 */
+  readonly script: Script;
 }
 
 export interface ClassifyResult {
@@ -41,17 +43,18 @@ export interface ClassifyResult {
  * 完全一致 → 部分一致 → 語の重なり率、の順に緩めて判定する。
  */
 export function classify(input: ClassifyInput): ClassifyResult {
-  const text = normalizeAnswer(input.input);
+  const script = input.script;
+  const text = normalizeAnswer(input.input, script);
   if (text.length === 0) return { intent: 'empty', matchedCardId: null };
 
-  const expected = normalizeAnswer(input.expectedCard.front);
-  if (matches(text, expected)) {
+  const expected = normalizeAnswer(input.expectedCard.front, script);
+  if (matches(text, expected, script)) {
     return { intent: 'expected', matchedCardId: input.expectedCard.id };
   }
 
   for (const card of input.usableCards) {
     if (card.id === input.expectedCard.id) continue;
-    if (matches(text, normalizeAnswer(card.front))) {
+    if (matches(text, normalizeAnswer(card.front, script), script)) {
       return { intent: 'knownAlternative', matchedCardId: card.id };
     }
   }
@@ -59,10 +62,16 @@ export function classify(input: ClassifyInput): ClassifyResult {
   return { intent: 'unknown', matchedCardId: null };
 }
 
-/** 完全一致・包含・語重なり 70% 以上のいずれかを一致とみなす。 */
-function matches(input: string, target: string): boolean {
+/**
+ * 完全一致・包含・語重なり 70% 以上のいずれかを一致とみなす。
+ *
+ * 包含とみなす最短長は表記体系で変える。漢字は 1 文字の情報量が大きいので、
+ * ラテン文字と同じ 4 文字を要求すると、ほとんどの語が包含判定に乗らない。
+ */
+function matches(input: string, target: string, script: Script): boolean {
   if (input === target) return true;
-  if (target.length >= 4 && input.includes(target)) return true;
+  const minIncludeLength = script === 'han' ? 2 : 4;
+  if (target.length >= minIncludeLength && input.includes(target)) return true;
 
   const inputWords = new Set(input.split(' ').filter(Boolean));
   const targetWords = target.split(' ').filter(Boolean);

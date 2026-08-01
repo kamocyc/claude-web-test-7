@@ -1,4 +1,6 @@
 .panel {
+  /* 中身が広くても、パネル自体は親の幅を超えない（横スクロールは内側で吸収する）。 */
+  min-width: 0;
   background: var(--c-surface);
   border-radius: var(--r-lg);
   padding: var(--sp-4);

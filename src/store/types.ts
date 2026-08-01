@@ -1,5 +1,6 @@
 import type {
   CardId,
+  CourseId,
   CardProgress,
   ChatMessage,
   Expression,
@@ -71,6 +72,8 @@ export interface ReminderMemo {
 
 /** 永続化されるアプリ状態。 */
 export interface PersistedState {
+  /** 学習中の言語。カード ID の名前空間と一致する。 */
+  courseId: CourseId;
   character: CharacterState;
   streak: StreakState;
   settings: Settings;

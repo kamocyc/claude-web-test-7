@@ -162,3 +162,50 @@
   font-weight: 700;
   color: var(--c-text-faint);
 }
+
+/* --- 学習する言語 --- */
+.settings__courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-3);
+}
+
+.settings__course {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface-alt);
+  border: 2px solid var(--c-border);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    background var(--dur-fast),
+    transform var(--dur-fast) var(--ease-pop);
+}
+
+.settings__course:active {
+  transform: scale(0.98);
+}
+
+.settings__course--on {
+  border-color: var(--c-primary);
+  background: var(--c-primary-soft);
+}
+
+.settings__course-emoji {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.settings__course-name {
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.settings__course-meta {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+}

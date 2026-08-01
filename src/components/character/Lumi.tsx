@@ -49,8 +49,8 @@ const SHAPES: readonly StageShape[] = [
   { bodyRx: 52, bodyRy: 52, faceScale: 1.08, hasLeaves: false, hasLimbs: true, hasEars: true, hasGlasses: false, hasRunes: true, hasWings: true },
 ];
 
-/** 段階 5 以降でまとう文字のオーラ。学習言語の文字を散らす。 */
-const RUNES = ['A', 'あ', 'B', 'ん', 'C', 'こ', 'W', 'と', 'ば'];
+/** 段階 5 以降でまとう文字のオーラ。学習できる言語の文字を散らす。 */
+const RUNES = ['A', 'あ', '好', 'ん', 'B', 'こ', '你', 'と', 'ば'];
 
 function useBlink(enabled: boolean): boolean {
   const [blinking, setBlinking] = useState(false);
@@ -251,14 +251,14 @@ export function Lumi({
             <path
               d={`M ${cx - 2} ${cy - shape.bodyRy - 2}
                   q -20 -6 -20 -20 q 18 -2 20 18 z`}
-              fill="#7ad39b"
+              fill="var(--lumi-leaf-1)"
             />
             <path
               d={`M ${cx + 2} ${cy - shape.bodyRy - 2}
                   q 20 -6 20 -20 q -18 -2 -20 18 z`}
-              fill="#63c78a"
+              fill="var(--lumi-leaf-2)"
             />
-            <rect x={cx - 1.6} y={cy - shape.bodyRy - 12} width={3.2} height={12} rx={1.6} fill="#4faa72" />
+            <rect x={cx - 1.6} y={cy - shape.bodyRy - 12} width={3.2} height={12} rx={1.6} fill="var(--lumi-leaf-3)" />
           </g>
         )}
 

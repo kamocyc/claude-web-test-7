@@ -7,7 +7,7 @@
  */
 
 export const STORAGE_KEY = 'lingopal.state.v1';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface Envelope<T> {
   readonly version: number;
@@ -47,9 +47,48 @@ function storage(): Storage {
 
 export type Migration = (data: unknown) => unknown;
 
-/** バージョン n → n+1 の変換。将来スキーマを変えたらここに追加する。 */
+/**
+ * バージョン n → n+1 の変換。将来スキーマを変えたらここに追加する。
+ *
+ * 学習データはユーザーの資産なので、スキーマ変更で捨てない。
+ * 変換に失敗した場合だけ初期状態に戻る（`load` が例外を吸収する）。
+ */
 const MIGRATIONS: Record<number, Migration> = {
-  // 例: 1: (data) => ({ ...(data as object), newField: default }),
+  /**
+   * v1 → v2: 学習対象言語（コース）の追加。
+   *
+   * v1 のカード ID は言語の名前空間を持っていなかった（`c-hello`）。
+   * v2 ではコースを跨いで進捗を 1 つのマップに置くため、
+   * 既存のデータはすべて英語コース（`en-`）のものとして読み替える。
+   */
+  1: (data) => {
+    if (typeof data !== 'object' || data === null) return data;
+    const state = data as Record<string, unknown>;
+
+    const rename = (id: string): string => (id.startsWith('c-') ? `en-${id}` : id);
+
+    const progress = state.progress;
+    const nextProgress: Record<string, unknown> = {};
+    if (typeof progress === 'object' && progress !== null) {
+      for (const [id, value] of Object.entries(progress as Record<string, unknown>)) {
+        const nextId = rename(id);
+        nextProgress[nextId] =
+          typeof value === 'object' && value !== null
+            ? { ...(value as Record<string, unknown>), cardId: nextId }
+            : value;
+      }
+    }
+
+    const chatLog = Array.isArray(state.chatLog)
+      ? state.chatLog.map((m) => {
+          if (typeof m !== 'object' || m === null) return m;
+          const msg = m as Record<string, unknown>;
+          return typeof msg.cardId === 'string' ? { ...msg, cardId: rename(msg.cardId) } : msg;
+        })
+      : state.chatLog;
+
+    return { ...state, courseId: 'en', progress: nextProgress, chatLog };
+  },
 };
 
 export function load<T>(fallback: T): T {

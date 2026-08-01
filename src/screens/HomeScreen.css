@@ -16,38 +16,39 @@
   transition: background var(--dur-slow) var(--ease-out);
 }
 
-/* 機嫌が背景の色温度に出る。言葉で説明しなくても伝わるようにする。 */
+/* 機嫌が背景の色温度に出る。言葉で説明しなくても伝わるようにする。
+   パステルの範囲を保ったまま、暖色（ごきげん）→寒色（さみしい）へ振る。 */
 .home__stage--radiant {
-  background: linear-gradient(165deg, #fff3d9 0%, var(--c-primary-soft) 55%, var(--c-surface) 100%);
+  background: linear-gradient(165deg, #fff4d4 0%, #ffdcec 52%, var(--c-surface) 100%);
 }
 .home__stage--happy {
-  background: linear-gradient(165deg, #ffe9f2 0%, var(--c-primary-soft) 58%, var(--c-surface) 100%);
+  background: linear-gradient(165deg, #ffe2f0 0%, var(--c-primary-soft) 58%, var(--c-surface) 100%);
 }
 .home__stage--neutral {
   background: linear-gradient(165deg, var(--c-primary-soft) 0%, var(--c-surface) 75%);
 }
 .home__stage--lonely {
-  background: linear-gradient(165deg, #dfe4f5 0%, var(--c-surface) 78%);
+  background: linear-gradient(165deg, #ece5fb 0%, var(--c-surface) 78%);
 }
 .home__stage--sad {
-  background: linear-gradient(165deg, #d5d8e8 0%, var(--c-surface-sunken) 80%);
+  background: linear-gradient(165deg, #e0dced 0%, var(--c-surface-sunken) 80%);
 }
 
 @media (prefers-color-scheme: dark) {
   .home__stage--radiant {
-    background: linear-gradient(165deg, #3a2f16 0%, #2c2347 55%, var(--c-surface) 100%);
+    background: linear-gradient(165deg, #4a3320 0%, #46203c 55%, var(--c-surface) 100%);
   }
   .home__stage--happy {
-    background: linear-gradient(165deg, #3d2436 0%, #2c2347 58%, var(--c-surface) 100%);
+    background: linear-gradient(165deg, #46203c 0%, #382145 58%, var(--c-surface) 100%);
   }
   .home__stage--neutral {
-    background: linear-gradient(165deg, #2c2347 0%, var(--c-surface) 75%);
+    background: linear-gradient(165deg, #35223a 0%, var(--c-surface) 75%);
   }
   .home__stage--lonely {
-    background: linear-gradient(165deg, #1c2033 0%, var(--c-surface) 78%);
+    background: linear-gradient(165deg, #272040 0%, var(--c-surface) 78%);
   }
   .home__stage--sad {
-    background: linear-gradient(165deg, #16182a 0%, var(--c-surface-sunken) 80%);
+    background: linear-gradient(165deg, #1b1a2c 0%, var(--c-surface-sunken) 80%);
   }
 }
 
