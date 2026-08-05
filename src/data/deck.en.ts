@@ -123,4 +123,4 @@ const UNIT_DEFS: readonly RawUnit[] = [
   },
 ];
 
-export const EN_DECK = buildDeck('en', 'latin', UNIT_DEFS);
+export const EN_CORE = buildDeck('en', 'latin', UNIT_DEFS);

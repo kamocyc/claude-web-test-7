@@ -12,13 +12,17 @@ import { Lumi } from '@/components/character/Lumi';
 import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { cardById, cardsFor } from '@/data/deck';
-import { courseOf } from '@/data/courses';
+import { cardById, cardsFor, cardsOfUnit } from '@/data/deck';
+import { courseOf, packOf } from '@/data/courses';
+import { grammarById, grammarFor } from '@/data/grammar';
+import { BLANK, startedUnits } from '@/domain/grammar';
+import { GrammarCard } from '@/components/GrammarCard';
 import { unlocksFor } from '@/data/unlocks';
 import { buildQuestions, isCorrect, joinTokens, normalizeAnswer } from '@/domain/lesson';
 import { bondFromTotalXp } from '@/domain/bond';
 import type { GpBreakdown } from '@/domain/growth';
 import type { AnswerRecord, Question } from '@/domain/types';
+import type { Settings } from '@/store/types';
 import { isSpeechAvailable, speakAsLumi, speakLearning } from '@/services/speech';
 import { formatDuration } from '@/domain/time';
 import './LessonScreen.css';
@@ -26,7 +30,25 @@ import './LessonScreen.css';
 export interface LessonScreenProps {
   readonly onExit: () => void;
   readonly onComplete: () => void;
+  /** 分野別パックの単元 ID。指定するとそのパックの語だけを出題する。 */
+  readonly packId?: string | null;
 }
+
+/** 文法問題の比重（設定）と、1 レッスン 8 問中の文法問題数の対応。 */
+const GRAMMAR_COUNT: Record<Settings['grammarFocus'], number> = {
+  light: 1,
+  standard: 3,
+  heavy: 5,
+};
+
+/**
+ * 分野別レッスンで 1 回に導入する新規語の上限。
+ *
+ * 本編のデイリー上限とは別枠にしている。興味から入るのがパックの目的なので、
+ * 「本編を済ませないと触れない」状態にはしたくない。
+ * ただし無制限にすると復習が破綻するので、1 レッスン単位で絞る。
+ */
+const PACK_NEW_CARDS_PER_LESSON = 5;
 
 type Phase = 'answering' | 'feedback' | 'result';
 
@@ -41,7 +63,7 @@ interface Summary {
   readonly streak: number;
 }
 
-export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
+export function LessonScreen({ onExit, onComplete, packId = null }: LessonScreenProps) {
   const progress = useAppStore((s) => s.progress);
   const courseId = useAppStore((s) => s.courseId);
   const settings = useAppStore((s) => s.settings);
@@ -59,24 +81,33 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
     [character.bondXp],
   );
 
+  const pack = packId ? packOf(courseId, packId) : undefined;
+
   // 出題は初回マウント時に 1 度だけ組み立てる。
-  const [queue, setQueue] = useState<Question[]>(() =>
-    buildQuestions({
-      cards: cardsFor(courseId),
+  const [queue, setQueue] = useState<Question[]>(() => {
+    const progressById = new Map(Object.entries(progress));
+    return buildQuestions({
+      cards: pack ? cardsOfUnit(pack) : cardsFor(courseId),
       course,
-      progressById: new Map(Object.entries(progress)),
+      progressById,
       now: Date.now(),
-      newCardsIntroducedToday: daily.newCardsIntroduced,
-      dailyNewCardLimit: settings.dailyNewCardLimit,
+      newCardsIntroducedToday: pack ? 0 : daily.newCardsIntroduced,
+      dailyNewCardLimit: pack ? PACK_NEW_CARDS_PER_LESSON : settings.dailyNewCardLimit,
       speechAvailable,
-    }),
-  );
+      // 分野別パックでは文法を出さない。本編の課と結びついていないため、
+      // 「まだ習っていない文法」を突きつけることになる。
+      grammarPoints: pack ? [] : grammarFor(courseId),
+      grammarCount: pack ? 0 : GRAMMAR_COUNT[settings.grammarFocus],
+      startedUnitIds: startedUnits(course.units, progressById),
+    });
+  });
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('answering');
   const [selected, setSelected] = useState<string | null>(null);
   const [arranged, setArranged] = useState<string[]>([]);
   const [wasCorrect, setWasCorrect] = useState(false);
+  const [showGrammar, setShowGrammar] = useState(false);
   const [combo, setCombo] = useState(0);
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -160,6 +191,7 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
     setIndex((i) => i + 1);
     setSelected(null);
     setArranged([]);
+    setShowGrammar(false);
     setPhase('answering');
   }, [index, queue.length, finish]);
 
@@ -197,8 +229,20 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
 
   if (!question) return null;
 
+  const grammar = grammarById(question.grammarId);
+
   return (
     <div className="lesson">
+      {grammar && showGrammar && (
+        <div className="lesson__modal" role="dialog" aria-modal="true" aria-label="文法の解説">
+          <div className="lesson__modal-inner">
+            <GrammarCard point={grammar} />
+            <Button fullWidth onClick={() => setShowGrammar(false)}>
+              わかった！
+            </Button>
+          </div>
+        </div>
+      )}
       <header className="lesson__head">
         <button className="lesson__quit" onClick={onExit} aria-label="レッスンを中断する" type="button">
           ✕
@@ -226,13 +270,21 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
               </span>
               もういちど聞く
             </button>
+          ) : question.kind === 'grammarFill' ? (
+            <h2 className="lesson__question lesson__question--fill">
+              <FillSentence
+                sentence={question.prompt}
+                script={question.script}
+                filled={phase === 'feedback' ? question.answer : null}
+              />
+            </h2>
           ) : (
             <h2 className="lesson__question">{question.prompt}</h2>
           )}
           {question.promptSub && <p className="lesson__sub">{question.promptSub}</p>}
         </div>
 
-        {question.kind === 'arrange' ? (
+        {isArrangeKind(question.kind) ? (
           <ArrangeInput
             tokens={question.tokens ?? []}
             arranged={arranged}
@@ -288,18 +340,28 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
                 {wasCorrect ? 'せいかい！' : 'おしい…！'}
               </p>
               <p className="lesson__feedback-answer">
-                {question.answer}
+                {question.completed ?? question.answer}
                 {(() => {
+                  if (question.completed) return '';
                   const card = cardById(question.cardId);
                   return card?.reading ? `（${card.reading}）` : '';
                 })()}
               </p>
+              {grammar && (
+                <button
+                  className="lesson__grammar-link"
+                  onClick={() => setShowGrammar(true)}
+                  type="button"
+                >
+                  📘 {grammar.title} のかいせつを読む
+                </button>
+              )}
             </div>
             <Button variant={wasCorrect ? 'success' : 'danger'} onClick={next}>
               つぎへ
             </Button>
           </div>
-        ) : question.kind === 'arrange' ? (
+        ) : isArrangeKind(question.kind) ? (
           <Button
             size="lg"
             fullWidth
@@ -316,11 +378,46 @@ export function LessonScreen({ onExit, onComplete }: LessonScreenProps) {
   );
 }
 
+/** チップを並べて答える形式か。語彙の並べ替えと文法の語順は同じ操作にする。 */
+function isArrangeKind(kind: Question['kind']): boolean {
+  return kind === 'arrange' || kind === 'grammarOrder';
+}
+
+/**
+ * 空所補充の文。`___` の位置を空欄として描く。
+ *
+ * データ側は読みやすさのために空所の前後へ空白を入れているが、
+ * 分かち書きしない言語ではそれをそのまま出すと空欄だけが浮いて見える。
+ */
+function FillSentence({
+  sentence,
+  script,
+  filled,
+}: {
+  sentence: string;
+  script: Question['script'];
+  filled: string | null;
+}) {
+  const [rawBefore = '', rawAfter = ''] = sentence.split(BLANK);
+  const trim = script === 'han';
+  return (
+    <>
+      <span>{trim ? rawBefore.trimEnd() : rawBefore}</span>
+      <span className={`lesson__blank ${filled ? 'lesson__blank--filled' : ''}`}>
+        {filled ?? '　'}
+      </span>
+      <span>{trim ? rawAfter.trimStart() : rawAfter}</span>
+    </>
+  );
+}
+
 const KIND_LABEL: Record<Question['kind'], string> = {
   meaning: 'いみは？',
   recall: 'なんて言う？',
   arrange: 'ならべかえ',
   listening: 'リスニング',
+  grammarFill: 'ぶんぽう・穴うめ',
+  grammarOrder: 'ぶんぽう・語順',
 };
 
 interface ArrangeInputProps {

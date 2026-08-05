@@ -13,6 +13,7 @@ interface Shape {
   progress?: Record<string, { cardId: string; stage: string }>;
   chatLog?: { id: string; cardId?: string }[];
   totalStudyDays?: number;
+  settings?: Record<string, unknown>;
 }
 
 const FALLBACK: Shape = { courseId: 'en', progress: {}, chatLog: [], totalStudyDays: 0 };
@@ -94,5 +95,52 @@ describe('v1 → v2 マイグレーション（学習言語の導入）', () => 
     save(load<Shape>(FALLBACK));
     const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
     expect(raw.version).toBe(SCHEMA_VERSION);
+  });
+});
+
+
+describe('v2 → v3 マイグレーション（文法問題の設定）', () => {
+  function writeV2(settings: Record<string, unknown>): void {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 2,
+        savedAt: 0,
+        data: { courseId: 'zh', totalStudyDays: 3, settings },
+      }),
+    );
+  }
+
+  it('増えた設定に既定値が入る', () => {
+    writeV2({ dailyNewCardLimit: 20, voiceEnabled: false });
+    const loaded = load<Shape>(FALLBACK);
+    expect(loaded.settings?.grammarFocus).toBe('standard');
+  });
+
+  it('既存の設定は上書きしない', () => {
+    writeV2({ dailyNewCardLimit: 20, voiceEnabled: false });
+    const loaded = load<Shape>(FALLBACK);
+    expect(loaded.settings?.dailyNewCardLimit).toBe(20);
+    expect(loaded.settings?.voiceEnabled).toBe(false);
+  });
+
+  it('すでに設定済みの値は保つ', () => {
+    writeV2({ grammarFocus: 'heavy' });
+    expect(load<Shape>(FALLBACK).settings?.grammarFocus).toBe('heavy');
+  });
+
+  it('v1 からでも v3 まで通しで上がる', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        savedAt: 0,
+        data: { progress: { 'c-hello': { cardId: 'c-hello', stage: 'review' } }, settings: {} },
+      }),
+    );
+    const loaded = load<Shape>(FALLBACK);
+    expect(loaded.courseId).toBe('en');
+    expect(loaded.progress?.['en-c-hello']).toBeDefined();
+    expect(loaded.settings?.grammarFocus).toBe('standard');
   });
 });

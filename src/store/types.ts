@@ -19,8 +19,13 @@ export interface Settings {
   soundEnabled: boolean;
   /** 1 日に導入する新規カードの上限。 */
   dailyNewCardLimit: number;
+  /** 1 レッスンに混ぜる文法問題の量。 */
+  grammarFocus: GrammarFocus;
   reducedMotion: boolean;
 }
+
+/** 文法問題の比重。8 問中の文法問題数に対応する。 */
+export type GrammarFocus = 'light' | 'standard' | 'heavy';
 
 /** 1 日分の学習ログ。カレンダー表示と統計に使う。 */
 export interface DailyLog {

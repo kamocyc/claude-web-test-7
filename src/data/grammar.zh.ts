@@ -1,0 +1,667 @@
+/**
+ * 中国語の文法項目（HSK 1 相当）。
+ *
+ * ## 方針
+ *
+ * - **解説と問題を同じデータから作る。** 間違えた直後に、その場で読むべき説明へ
+ *   辿り着けることを最優先にした。解説ページと問題が別管理だと必ずズレる。
+ * - **日本語話者がつまずく所を名指しする。** 中国語は語順が命で、しかも
+ *   日本語とは違う。「なぜ間違いか」を `pitfalls` に「× → ○」で書く。
+ * - 例文はその課までに出た語だけで作る。読めない例文は解説にならない。
+ */
+
+import type { GrammarPoint } from '@/domain/types';
+
+export const ZH_GRAMMAR: readonly GrammarPoint[] = [
+  {
+    id: 'zh-g-hen',
+    courseId: 'zh',
+    unitId: 'zh-u1',
+    anchorCardId: 'zh-w-hen',
+    title: '形容詞述語文 —「是」はいらない',
+    pattern: '主語 + 很 + 形容詞',
+    summary: '「わたしは元気です」に「是」は使わない。形容詞の前に「很」を置く。',
+    explanation: [
+      '中国語では、形容詞が述語になるとき「是」を使いません。日本語の「です」につられて「我是好」と言いたくなりますが、これは誤りです。',
+      '代わりに形容詞の前に「很」を置きます。この「很」は本来「とても」ですが、形容詞述語文では強調の意味が薄れ、文を整えるための飾りとして働きます。訳すときは「とても」を無視してかまいません。',
+      '「很」を外して「我好」とすると、「（他の人と比べて）わたしはいい」という比較のニュアンスが出てしまいます。だから普段は「很」を付けるのが自然です。',
+    ],
+    examples: [
+      { text: '我很好。', reading: 'wǒ hěn hǎo', translation: 'わたしは元気です。' },
+      { text: '今天很热。', reading: 'jīntiān hěn rè', translation: 'きょうはとても暑いです。' },
+      { text: '她很漂亮。', reading: 'tā hěn piàoliang', translation: '彼女はきれいです。' },
+    ],
+    pitfalls: ['我是好。× → 我很好。○（形容詞の前に「是」は置かない）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 好。', answer: '很', distractors: ['是', '在', '有'], translation: 'わたしは元気です。' },
+      { sentence: '今天 ___ 热。', answer: '很', distractors: ['是', '的', '了'], translation: 'きょうはとても暑いです。' },
+    ],
+    orderQuizzes: [{ seg: '她 很 漂亮', translation: '彼女はきれいです。' }],
+  },
+  {
+    id: 'zh-g-ma',
+    courseId: 'zh',
+    unitId: 'zh-u1',
+    anchorCardId: 'zh-w-ma',
+    title: '「吗」— はい／いいえで答える疑問文',
+    pattern: '平叙文 + 吗？',
+    summary: '語順は変えない。文の最後に「吗」を足すだけで疑問文になる。',
+    explanation: [
+      '中国語の疑問文は、英語のように語順を入れ替えません。平叙文の最後に「吗」を付けるだけです。',
+      '「你好」→「你好吗？」、「你是学生」→「你是学生吗？」のように、元の文はそのまま残ります。',
+      '答えるときは「是」「不是」「好」「不好」のように、聞かれた動詞・形容詞をそのまま使って答えます。中国語には「はい／いいえ」に完全に対応する語がありません。',
+    ],
+    examples: [
+      { text: '你好吗？', reading: 'nǐ hǎo ma', translation: '元気ですか。' },
+      { text: '你是学生吗？', reading: 'nǐ shì xuésheng ma', translation: 'あなたは学生ですか。' },
+    ],
+    pitfalls: ['疑問詞（什么・谁・哪儿）がある文に「吗」は付けない。「你叫什么名字吗？」×'],
+    fillQuizzes: [
+      { sentence: '你是老师 ___ ？', answer: '吗', distractors: ['呢', '的', '了'], translation: 'あなたは先生ですか。' },
+    ],
+  },
+  {
+    id: 'zh-g-ne',
+    courseId: 'zh',
+    unitId: 'zh-u1',
+    anchorCardId: 'zh-w-ne',
+    title: '「呢」— 「〜は？」と聞き返す',
+    pattern: '名詞 + 呢？',
+    summary: '同じ質問を相手に投げ返すとき、名詞ひとつ＋「呢」で足りる。',
+    explanation: [
+      '直前の話題を受けて「〜のほうは？」と尋ねるとき、文を作り直さずに「名詞 + 呢？」で済ませられます。',
+      '「我很好，你呢？」は「わたしは元気です、あなたは？」。省略した部分は文脈から補われます。',
+      '「呢」は進行中の動作にも使いますが（他在学习呢）、まずはこの聞き返しの用法から覚えると実用的です。',
+    ],
+    examples: [
+      { text: '我很好，你呢？', reading: 'wǒ hěn hǎo, nǐ ne', translation: 'わたしは元気です、あなたは？' },
+      { text: '我爸爸是老师，你爸爸呢？', reading: 'wǒ bàba shì lǎoshī, nǐ bàba ne', translation: 'わたしの父は先生です、あなたのお父さんは？' },
+    ],
+    fillQuizzes: [
+      { sentence: '我很好，你 ___ ？', answer: '呢', distractors: ['吗', '的', '很'], translation: 'わたしは元気です、あなたは？' },
+    ],
+  },
+  {
+    id: 'zh-g-bu',
+    courseId: 'zh',
+    unitId: 'zh-u2',
+    anchorCardId: 'zh-w-bu',
+    title: '「不」— 否定はことばの前に置く',
+    pattern: '主語 + 不 + 動詞／形容詞',
+    summary: '日本語は文末で否定するが、中国語は否定したい語の直前に置く。',
+    explanation: [
+      '「不」は動詞や形容詞の直前に置きます。日本語の「〜ない」が文の最後に来るのとは正反対なので、語順に慣れが必要です。',
+      '「我不喝茶」＝「わたしはお茶を飲みません」。「不」の位置が動詞「喝」の前であることに注目してください。',
+      '声調の変化があります。「不」は本来第 4 声（bù）ですが、後ろに第 4 声が続くと第 2 声（bú）に変わります。「不客气 bú kèqi」「不是 bú shì」がその例です。',
+    ],
+    examples: [
+      { text: '我不喝茶。', reading: 'wǒ bù hē chá', translation: 'わたしはお茶を飲みません。' },
+      { text: '他不是学生。', reading: 'tā bú shì xuésheng', translation: '彼は学生ではありません。' },
+      { text: '今天不冷。', reading: 'jīntiān bù lěng', translation: 'きょうは寒くありません。' },
+    ],
+    pitfalls: ['我喝茶不。× → 我不喝茶。○（否定は動詞の前）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 喝茶。', answer: '不', distractors: ['没', '很', '太'], translation: 'わたしはお茶を飲みません。' },
+    ],
+    orderQuizzes: [{ seg: '他 不 是 学生', translation: '彼は学生ではありません。' }],
+  },
+  {
+    id: 'zh-g-qing',
+    courseId: 'zh',
+    unitId: 'zh-u2',
+    anchorCardId: 'zh-w-qing',
+    title: '「请」— ていねいに頼む',
+    pattern: '请 + 動詞（+ 目的語）',
+    summary: '文頭に「请」を置くだけで「〜してください」になる。',
+    explanation: [
+      '「请」を動詞の前に置くと、ていねいな依頼・勧めになります。英語の please に近い働きです。',
+      '「请坐」（おかけください）、「请喝茶」（お茶をどうぞ）のように、短くてもそれだけで完成した文になります。',
+      '「请问」は「おたずねします」で、道や時間を尋ねる前置きとして非常によく使います。',
+    ],
+    examples: [
+      { text: '请坐。', reading: 'qǐng zuò', translation: 'おかけください。' },
+      { text: '请喝茶。', reading: 'qǐng hē chá', translation: 'お茶をどうぞ。' },
+    ],
+    fillQuizzes: [
+      { sentence: '___ 喝茶。', answer: '请', distractors: ['很', '不', '在'], translation: 'お茶をどうぞ。' },
+    ],
+  },
+  {
+    id: 'zh-g-shi',
+    courseId: 'zh',
+    unitId: 'zh-u3',
+    anchorCardId: 'zh-w-shi-be',
+    title: '「是」— A は B です',
+    pattern: 'A + 是 + B',
+    summary: '名詞と名詞をつなぐときだけ使う。形容詞には使わない。',
+    explanation: [
+      '「是」は「A は B である」と、二つの名詞を結ぶ動詞です。「我是学生」（わたしは学生です）が基本形。',
+      '否定は「不是」。「他不是老师」（彼は先生ではありません）。',
+      '大事なのは、形容詞の前には使わないことです。「わたしはうれしいです」は「我很高兴」であって「我是高兴」ではありません。名詞なら「是」、形容詞なら「很」と覚えてください。',
+    ],
+    examples: [
+      { text: '我是学生。', reading: 'wǒ shì xuésheng', translation: 'わたしは学生です。' },
+      { text: '她是我的老师。', reading: 'tā shì wǒ de lǎoshī', translation: '彼女はわたしの先生です。' },
+      { text: '他不是中国人。', reading: 'tā bú shì Zhōngguó rén', translation: '彼は中国人ではありません。' },
+    ],
+    pitfalls: ['我是高兴。× → 我很高兴。○（形容詞には「是」を使わない）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 学生。', answer: '是', distractors: ['很', '在', '有'], translation: 'わたしは学生です。' },
+      { sentence: '他 ___ 中国人。', answer: '是', distractors: ['的', '了', '吗'], translation: '彼は中国人です。' },
+    ],
+    orderQuizzes: [{ seg: '她 是 我 的 老师', translation: '彼女はわたしの先生です。' }],
+  },
+  {
+    id: 'zh-g-de',
+    courseId: 'zh',
+    unitId: 'zh-u3',
+    anchorCardId: 'zh-w-de',
+    title: '「的」— 「〜の」でつなぐ',
+    pattern: '修飾語 + 的 + 名詞',
+    summary: '日本語の「の」とほぼ同じ位置。ただし身内・所属では省くことが多い。',
+    explanation: [
+      '「的」は前のことばを後ろの名詞にかける印です。「我的书」（わたしの本）、「老师的名字」（先生の名前）。',
+      '語順は日本語と同じで「A 的 B」＝「A の B」。ここは日本語話者に有利な点です。',
+      'ただし、家族や所属など関係が近いものでは「的」を省くのが自然です。「我妈妈」「我家」「我们学校」。「我的妈妈」も誤りではありませんが、よそよそしく響きます。',
+    ],
+    examples: [
+      { text: '这是我的书。', reading: 'zhè shì wǒ de shū', translation: 'これはわたしの本です。' },
+      { text: '我妈妈是医生。', reading: 'wǒ māma shì yīshēng', translation: 'わたしの母は医者です。' },
+    ],
+    pitfalls: ['我的妈妈（間違いではないが不自然） → 我妈妈（家族には「的」を省く）'],
+    fillQuizzes: [
+      { sentence: '这是我 ___ 书。', answer: '的', distractors: ['是', '在', '和'], translation: 'これはわたしの本です。' },
+    ],
+  },
+  {
+    id: 'zh-g-shenme',
+    courseId: 'zh',
+    unitId: 'zh-u3',
+    anchorCardId: 'zh-w-shenme',
+    title: '疑問詞疑問文 — 語順を変えない',
+    pattern: '知りたい場所に疑問詞をそのまま置く',
+    summary: '英語のように文頭へ動かさない。答えが入る位置に疑問詞を置くだけ。',
+    explanation: [
+      '「あなたは何を飲みますか」は「你喝什么？」。答えの「我喝茶」と語順がまったく同じで、「茶」の位置が「什么」に変わっただけです。',
+      'この「答えの位置にそのまま置く」規則は、谁（だれ）・哪儿（どこ）・几（いくつ）など、すべての疑問詞に共通します。',
+      '疑問詞がある文には「吗」を付けません。すでに疑問文だからです。',
+    ],
+    examples: [
+      { text: '你喝什么？', reading: 'nǐ hē shénme', translation: '何を飲みますか。' },
+      { text: '他是谁？', reading: 'tā shì shéi', translation: '彼はだれですか。' },
+      { text: '你叫什么名字？', reading: 'nǐ jiào shénme míngzi', translation: 'お名前は何ですか。' },
+    ],
+    pitfalls: ['你什么喝？× → 你喝什么？○（疑問詞を前に出さない）'],
+    fillQuizzes: [
+      { sentence: '你喝 ___ ？', answer: '什么', distractors: ['吗', '呢', '很'], translation: '何を飲みますか。' },
+      { sentence: '他是 ___ ？', answer: '谁', distractors: ['什么', '哪儿', '几'], translation: '彼はだれですか。' },
+    ],
+    orderQuizzes: [{ seg: '你 叫 什么 名字', translation: 'お名前は何ですか。' }],
+  },
+  {
+    id: 'zh-g-zhena',
+    courseId: 'zh',
+    unitId: 'zh-u4',
+    anchorCardId: 'zh-w-zhe',
+    title: '「这」と「那」— これ・あれ',
+    pattern: '这／那 + 量詞 + 名詞',
+    summary: '名詞を続けるときは間に量詞が要る。「这书」ではなく「这本书」。',
+    explanation: [
+      '「这」は近いもの、「那」は遠いもの。単独で「これは」「あれは」として主語にもなります。',
+      '名詞を直接続けるときは、間に量詞（个・本など）が必要です。「这本书」（この本）、「那个人」（あの人）。日本語の「この本」の感覚で「这书」と言うと誤りになります。',
+      '「这」は口語では zhèi、「那」は nèi と発音されることもあります。どちらでも通じます。',
+    ],
+    examples: [
+      { text: '这是我的书。', reading: 'zhè shì wǒ de shū', translation: 'これはわたしの本です。' },
+      { text: '那个人是我朋友。', reading: 'nàge rén shì wǒ péngyou', translation: 'あの人はわたしの友だちです。' },
+    ],
+    pitfalls: ['这书 × → 这本书 ○（名詞の前には量詞が要る）'],
+    fillQuizzes: [
+      { sentence: '___ 是我的书。', answer: '这', distractors: ['很', '是', '的'], translation: 'これはわたしの本です。' },
+    ],
+  },
+  {
+    id: 'zh-g-ji-duoshao',
+    courseId: 'zh',
+    unitId: 'zh-u5',
+    anchorCardId: 'zh-w-ji',
+    title: '「几」と「多少」— 数のたずね方',
+    pattern: '几 + 量詞 + 名詞／多少 + 名詞',
+    summary: '10 以下の見当なら「几」、多そうなら「多少」。「几」には量詞が要る。',
+    explanation: [
+      '「几」は答えが 10 以下くらいと予想されるときに使い、必ず量詞を伴います。「几个人」（何人）、「几本书」（何冊）。',
+      '「多少」は数の大小を問わず使え、量詞を省けます。「多少钱？」（いくらですか）、「多少学生」（何人の学生）。',
+      '値段を聞くときは必ず「多少钱？」です。「几钱」とは言いません。',
+    ],
+    examples: [
+      { text: '你几岁？', reading: 'nǐ jǐ suì', translation: '何歳ですか。（子どもに）' },
+      { text: '多少钱？', reading: 'duōshao qián', translation: 'いくらですか。' },
+    ],
+    pitfalls: ['几钱？× → 多少钱？○'],
+    fillQuizzes: [
+      { sentence: '___ 钱？', answer: '多少', distractors: ['几', '什么', '怎么'], translation: 'いくらですか。' },
+      { sentence: '你 ___ 岁？', answer: '几', distractors: ['多少', '什么', '哪'], translation: '何歳ですか。' },
+    ],
+  },
+  {
+    id: 'zh-g-age',
+    courseId: 'zh',
+    unitId: 'zh-u5',
+    anchorCardId: 'zh-w-sui',
+    title: '年齢の言い方 — 動詞がいらない文',
+    pattern: '主語 + 数字 + 岁',
+    summary: '「我是二十岁」ではなく「我二十岁」。年齢・日付・値段は動詞なしで言える。',
+    explanation: [
+      '年齢を言うとき、「是」は要りません。「我二十岁」でそのまま「わたしは 20 歳です」になります。',
+      '同じことが日付にも当てはまります。「今天八号」（きょうは 8 日です）。',
+      '強調したいときや否定のときは「是」が現れます。「我不是二十岁」（20 歳ではありません）。まずは肯定文で「是」を落とす形に慣れましょう。',
+    ],
+    examples: [
+      { text: '我二十岁。', reading: 'wǒ èrshí suì', translation: 'わたしは 20 歳です。' },
+      { text: '今天八号。', reading: 'jīntiān bā hào', translation: 'きょうは 8 日です。' },
+    ],
+    pitfalls: ['我是二十岁。△ → 我二十岁。○（肯定文では「是」を落とす）'],
+    fillQuizzes: [
+      { sentence: '我三十 ___ 。', answer: '岁', distractors: ['年', '号', '点'], translation: 'わたしは 30 歳です。' },
+    ],
+  },
+  {
+    id: 'zh-g-hui-neng',
+    courseId: 'zh',
+    unitId: 'zh-u6',
+    anchorCardId: 'zh-w-hui',
+    title: '「会」と「能」— できるの使い分け',
+    pattern: '主語 + 会／能 + 動詞',
+    summary: '習って身についたのが「会」、条件が許すのが「能」。',
+    explanation: [
+      '「会」は練習して身につけた能力。「我会说汉语」（中国語が話せます）は、勉強した結果できるという意味です。',
+      '「能」は状況が許すかどうか。「我能坐这儿吗？」（ここに座ってもいいですか）は、席が空いているかを尋ねています。',
+      '否定はそれぞれ「不会」「不能」。「我不会开车」は運転を習っていない、「我不能开车」は（お酒を飲んだなどの理由で）今は運転できない、という違いになります。',
+    ],
+    examples: [
+      { text: '我会说汉语。', reading: 'wǒ huì shuō Hànyǔ', translation: 'わたしは中国語が話せます。' },
+      { text: '我能坐这儿吗？', reading: 'wǒ néng zuò zhèr ma', translation: 'ここに座ってもいいですか。' },
+    ],
+    pitfalls: ['習得した能力に「能」を使うと不自然。「我能说汉语」△ →「我会说汉语」○'],
+    fillQuizzes: [
+      { sentence: '我 ___ 说汉语。', answer: '会', distractors: ['能', '想', '是'], translation: 'わたしは中国語が話せます。' },
+      { sentence: '我 ___ 坐这儿吗？', answer: '能', distractors: ['会', '很', '的'], translation: 'ここに座ってもいいですか。' },
+    ],
+    orderQuizzes: [{ seg: '我 会 说 汉语', translation: 'わたしは中国語が話せます。' }],
+  },
+  {
+    id: 'zh-g-yidianr',
+    courseId: 'zh',
+    unitId: 'zh-u6',
+    anchorCardId: 'zh-w-yidianr',
+    title: '「一点儿」— すこしだけ',
+    pattern: '動詞 + 一点儿 + 名詞',
+    summary: '量が少ないことを表す。動詞のあと、名詞の前に入る。',
+    explanation: [
+      '「一点儿」は「少し」。動詞の後ろ、名詞の前に置きます。「我喝一点儿茶」（お茶を少し飲みます）。',
+      '「会说一点儿汉语」で「中国語が少し話せます」。謙遜としてよく使う表現です。',
+      '「有一点儿 + 形容詞」の形もあり、こちらは望ましくないことに使います。「今天有一点儿冷」（きょうは少し寒い）。',
+    ],
+    examples: [
+      { text: '我会说一点儿汉语。', reading: 'wǒ huì shuō yìdiǎnr Hànyǔ', translation: '中国語が少し話せます。' },
+      { text: '我喝一点儿水。', reading: 'wǒ hē yìdiǎnr shuǐ', translation: '水を少し飲みます。' },
+    ],
+    fillQuizzes: [
+      { sentence: '我会说 ___ 汉语。', answer: '一点儿', distractors: ['很', '太', '都'], translation: '中国語が少し話せます。' },
+    ],
+  },
+  {
+    id: 'zh-g-time-order',
+    courseId: 'zh',
+    unitId: 'zh-u7',
+    anchorCardId: 'zh-w-jintian',
+    title: '時間詞の位置 — 主語のあと、動詞の前',
+    pattern: '主語 + 時間 + 動詞',
+    summary: '英語と違って文末に置けない。「我明天去」であって「我去明天」ではない。',
+    explanation: [
+      '「いつ」を表す語は、主語の後ろ・動詞の前に置きます。「我明天去北京」（わたしはあす北京へ行きます）。',
+      '文頭に出すこともできます。「明天我去北京」。この場合「あすはね」と話題を立てる感じになります。どちらも正しく、動詞の後ろに置くことだけができません。',
+      '時間の言い方は大きい単位から小さい単位へ並べます。「二〇二六年八月三号上午八点」のように、年→月→日→時刻の順です。日本語と同じ順序なので覚えやすい点です。',
+    ],
+    examples: [
+      { text: '我明天去北京。', reading: 'wǒ míngtiān qù Běijīng', translation: 'わたしはあす北京へ行きます。' },
+      { text: '他下午回家。', reading: 'tā xiàwǔ huí jiā', translation: '彼は午後に家へ帰ります。' },
+    ],
+    pitfalls: ['我去北京明天。× → 我明天去北京。○（時間は動詞の前）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 去北京。', answer: '明天', distractors: ['很', '的', '吗'], translation: 'わたしはあす北京へ行きます。' },
+    ],
+    orderQuizzes: [{ seg: '我 明天 去 北京', translation: 'わたしはあす北京へ行きます。' }],
+  },
+  {
+    id: 'zh-g-date',
+    courseId: 'zh',
+    unitId: 'zh-u7',
+    anchorCardId: 'zh-w-hao-date',
+    title: '日づけと曜日のたずね方',
+    pattern: '几号？／星期几？',
+    summary: '日は「几号」、曜日は「星期几」。語順が逆になるので注意。',
+    explanation: [
+      '日づけを聞くときは「今天几号？」。答えは「今天八号」のように、動詞を使いません。',
+      '曜日は「星期」の後ろに数字が来ます。月曜が「星期一」、火曜が「星期二」……日曜だけ「星期天」（または星期日）です。',
+      '聞くときは「星期几？」で、「几星期」ではありません。「几号」と語順が逆になるので、セットで覚えてしまうのが早道です。',
+    ],
+    examples: [
+      { text: '今天几号？', reading: 'jīntiān jǐ hào', translation: 'きょうは何日ですか。' },
+      { text: '明天星期几？', reading: 'míngtiān xīngqī jǐ', translation: 'あすは何曜日ですか。' },
+    ],
+    pitfalls: ['明天几星期？× → 明天星期几？○'],
+    fillQuizzes: [
+      { sentence: '今天几 ___ ？', answer: '号', distractors: ['岁', '点', '块'], translation: 'きょうは何日ですか。' },
+    ],
+  },
+  {
+    id: 'zh-g-xiang',
+    courseId: 'zh',
+    unitId: 'zh-u8',
+    anchorCardId: 'zh-w-xiang',
+    title: '「想」— 〜したい',
+    pattern: '主語 + 想 + 動詞',
+    summary: '願望を表す。動詞の前に置くだけ。否定は「不想」。',
+    explanation: [
+      '「想」を動詞の前に置くと「〜したい」。「我想喝茶」（お茶が飲みたい）。',
+      '否定は「不想」で「〜したくない」。「我不想去」（行きたくない）。',
+      '「想」の後ろに名詞だけを置くと「〜が恋しい・会いたい」という別の意味になります。「我想你」は「あなたに会いたい」です。',
+    ],
+    examples: [
+      { text: '我想喝茶。', reading: 'wǒ xiǎng hē chá', translation: 'お茶が飲みたいです。' },
+      { text: '我想去中国。', reading: 'wǒ xiǎng qù Zhōngguó', translation: '中国へ行きたいです。' },
+    ],
+    fillQuizzes: [
+      { sentence: '我 ___ 喝茶。', answer: '想', distractors: ['很', '是', '的'], translation: 'お茶が飲みたいです。' },
+    ],
+    orderQuizzes: [{ seg: '我 想 去 中国', translation: '中国へ行きたいです。' }],
+  },
+  {
+    id: 'zh-g-tai-le',
+    courseId: 'zh',
+    unitId: 'zh-u8',
+    anchorCardId: 'zh-w-tai',
+    title: '「太…了」— 〜すぎる',
+    pattern: '太 + 形容詞 + 了',
+    summary: '「太」と「了」で形容詞をはさむ。感嘆にも不満にも使う。',
+    explanation: [
+      '程度が甚だしいことを表します。「太热了！」（暑すぎる！）のように、「太」と「了」ではさむのが基本形です。',
+      'よい意味にも使えます。「太好了！」は「よかった！」という喜びの決まり文句です。',
+      '「了」を落として「太热」とすると、言いさしのように響いて不自然です。セットで覚えてください。',
+    ],
+    examples: [
+      { text: '太好了！', reading: 'tài hǎo le', translation: 'よかった！' },
+      { text: '今天太热了。', reading: 'jīntiān tài rè le', translation: 'きょうは暑すぎます。' },
+    ],
+    pitfalls: ['太热。△ → 太热了。○（「了」まで言い切る）'],
+    fillQuizzes: [
+      { sentence: '___ 好了！', answer: '太', distractors: ['很', '不', '都'], translation: 'よかった！' },
+    ],
+  },
+  {
+    id: 'zh-g-dou',
+    courseId: 'zh',
+    unitId: 'zh-u8',
+    anchorCardId: 'zh-w-dou',
+    title: '「都」— みんな・どれも',
+    pattern: '主語 + 都 + 動詞／形容詞',
+    summary: 'まとめる対象より後ろに置く。日本語の「みんな」とは位置が違う。',
+    explanation: [
+      '「都」は複数のものをまとめて「どれも・みんな」と言う副詞です。位置は必ず主語の後ろ、動詞や形容詞の前。',
+      '「我们都是学生」（わたしたちはみんな学生です）。日本語では「みんな学生です」と前に出せますが、中国語では「都我们是学生」とは言えません。',
+      '「都」がまとめるのは前に出ている語です。だから「都」より後ろに複数のものを置いても、まとめてくれません。',
+    ],
+    examples: [
+      { text: '我们都是学生。', reading: 'wǒmen dōu shì xuésheng', translation: 'わたしたちはみんな学生です。' },
+      { text: '这些菜都很好吃。', reading: 'zhèxiē cài dōu hěn hǎochī', translation: 'これらの料理はどれもおいしいです。' },
+    ],
+    pitfalls: ['都我们是学生。× → 我们都是学生。○'],
+    fillQuizzes: [
+      { sentence: '我们 ___ 是学生。', answer: '都', distractors: ['很', '太', '不'], translation: 'わたしたちはみんな学生です。' },
+    ],
+  },
+  {
+    id: 'zh-g-zai',
+    courseId: 'zh',
+    unitId: 'zh-u9',
+    anchorCardId: 'zh-w-zai',
+    title: '「在」— いる・ある／〜で',
+    pattern: '主語 + 在 + 場所（+ 動詞）',
+    summary: '「在」の後ろは必ず場所。動詞が続けば「その場所で〜する」。',
+    explanation: [
+      '「在」だけで「〜にいる／ある」という動詞になります。「我在家」（わたしは家にいます）。',
+      '後ろに動詞を続けると、「その場所で〜する」という意味になります。「我在医院工作」（わたしは病院で働いています）。ここでも語順は「場所 → 動詞」で、日本語と同じです。',
+      '否定は「不在」。「他不在家」（彼は家にいません）。',
+    ],
+    examples: [
+      { text: '我在家。', reading: 'wǒ zài jiā', translation: 'わたしは家にいます。' },
+      { text: '我在医院工作。', reading: 'wǒ zài yīyuàn gōngzuò', translation: 'わたしは病院で働いています。' },
+    ],
+    pitfalls: ['我工作在医院。× → 我在医院工作。○（場所は動詞の前）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 医院工作。', answer: '在', distractors: ['是', '有', '的'], translation: 'わたしは病院で働いています。' },
+    ],
+    orderQuizzes: [{ seg: '我 在 医院 工作', translation: 'わたしは病院で働いています。' }],
+  },
+  {
+    id: 'zh-g-nar',
+    courseId: 'zh',
+    unitId: 'zh-u9',
+    anchorCardId: 'zh-w-nar',
+    title: '「哪儿」— どこ',
+    pattern: '主語 + 在 + 哪儿？',
+    summary: '場所を聞く疑問詞。これも答えの位置にそのまま置く。',
+    explanation: [
+      '「哪儿」は「どこ」。「你在哪儿？」（どこにいますか）と、答えが入る位置にそのまま置きます。',
+      '「你去哪儿？」（どこへ行きますか）のように、動詞の後ろに来ることもあります。要は答えの語が入る場所です。',
+      '「哪」は「どの」で、後ろに量詞や名詞が続きます。「哪个人」（どの人）。「哪儿」と使い分けます。',
+    ],
+    examples: [
+      { text: '你在哪儿？', reading: 'nǐ zài nǎr', translation: 'どこにいますか。' },
+      { text: '你去哪儿？', reading: 'nǐ qù nǎr', translation: 'どこへ行きますか。' },
+    ],
+    fillQuizzes: [
+      { sentence: '你在 ___ ？', answer: '哪儿', distractors: ['什么', '谁', '几'], translation: 'どこにいますか。' },
+    ],
+  },
+  {
+    id: 'zh-g-position',
+    courseId: 'zh',
+    unitId: 'zh-u10',
+    anchorCardId: 'zh-w-shang',
+    title: '方位詞 — 「〜の上」は名詞の後ろ',
+    pattern: '名詞 + 上／里／前面／后面',
+    summary: '日本語の「机の上」と同じ順序。「上桌子」ではない。',
+    explanation: [
+      '位置を表す語は名詞の後ろに付きます。「桌子上」（机の上）、「家里」（家の中）。日本語と同じ語順なので、英語より直感的です。',
+      '存在文と組み合わせるとよく使います。「书在桌子上」（本は机の上にあります）。',
+      '「前面」「后面」は独立した名詞のようにも使えます。「前面有商店」（前方に店があります）。',
+    ],
+    examples: [
+      { text: '书在桌子上。', reading: 'shū zài zhuōzi shàng', translation: '本は机の上にあります。' },
+      { text: '猫在椅子下。', reading: 'māo zài yǐzi xià', translation: '猫はいすの下にいます。' },
+    ],
+    pitfalls: ['书在上桌子。× → 书在桌子上。○'],
+    fillQuizzes: [
+      { sentence: '书在桌子 ___ 。', answer: '上', distractors: ['下', '里', '在'], translation: '本は机の上にあります。' },
+    ],
+    orderQuizzes: [{ seg: '书 在 桌子 上', translation: '本は机の上にあります。' }],
+  },
+  {
+    id: 'zh-g-time',
+    courseId: 'zh',
+    unitId: 'zh-u11',
+    anchorCardId: 'zh-w-dian',
+    title: '時刻の言い方',
+    pattern: '数字 + 点（+ 数字 + 分）',
+    summary: '「今何時？」は「现在几点？」。「几」を使い「多少」は使わない。',
+    explanation: [
+      '「点」が「〜時」。「八点」（8 時）、「八点十分」（8 時 10 分）。',
+      '尋ねるときは「现在几点？」。時刻は 12 までなので「多少」ではなく「几」を使います。',
+      '午前・午後は時刻の前に置きます。「上午八点」（午前 8 時）、「下午三点」（午後 3 時）。ここでも大きい単位が先です。',
+    ],
+    examples: [
+      { text: '现在几点？', reading: 'xiànzài jǐ diǎn', translation: 'いま何時ですか。' },
+      { text: '上午八点。', reading: 'shàngwǔ bā diǎn', translation: '午前 8 時です。' },
+    ],
+    pitfalls: ['现在多少点？× → 现在几点？○'],
+    fillQuizzes: [
+      { sentence: '现在几 ___ ？', answer: '点', distractors: ['号', '岁', '块'], translation: 'いま何時ですか。' },
+    ],
+  },
+  {
+    id: 'zh-g-zenmeyang',
+    courseId: 'zh',
+    unitId: 'zh-u12',
+    anchorCardId: 'zh-w-zenmeyang',
+    title: '「怎么样」— どうですか',
+    pattern: '主語 + 怎么样？',
+    summary: '感想や状態をたずねる万能の疑問詞。文末に置く。',
+    explanation: [
+      '「怎么样」は状態や感想をたずねます。「明天天气怎么样？」（あすの天気はどうですか）。',
+      '提案にも使えます。「我们去看电影，怎么样？」（映画を見に行くのはどうですか）。',
+      '「怎么」は方法を聞く語で「どうやって」。「怎么去？」（どうやって行きますか）。似ていますが役割が違います。',
+    ],
+    examples: [
+      { text: '明天天气怎么样？', reading: 'míngtiān tiānqì zěnmeyàng', translation: 'あすの天気はどうですか。' },
+      { text: '这个菜怎么样？', reading: 'zhège cài zěnmeyàng', translation: 'この料理はどうですか。' },
+    ],
+    fillQuizzes: [
+      { sentence: '明天天气 ___ ？', answer: '怎么样', distractors: ['怎么', '什么', '哪儿'], translation: 'あすの天気はどうですか。' },
+    ],
+  },
+  {
+    id: 'zh-g-le',
+    courseId: 'zh',
+    unitId: 'zh-u13',
+    anchorCardId: 'zh-w-le',
+    title: '「了」— 実現・完了',
+    pattern: '動詞 + 了',
+    summary: '過去形ではなく「その事態が起きた」という印。',
+    explanation: [
+      '「了」は動詞の後ろに置いて、その動作が実現したことを表します。「我买了衣服」（服を買いました）。',
+      '英語の過去形とは違います。「了」は時制ではなく「変化が起きた」という印なので、未来のことにも使えます。「明天下了课我去找你」のような形です。',
+      '否定するときは「了」を消して「没」を使います。「我没买衣服」（服を買いませんでした）。「不」ではなく「没」である点に注意してください。',
+    ],
+    examples: [
+      { text: '她买了不少衣服。', reading: 'tā mǎi le bù shǎo yīfu', translation: '彼女は少なくない服を買いました。' },
+      { text: '我吃了。', reading: 'wǒ chī le', translation: '食べました。' },
+    ],
+    pitfalls: ['我不买了衣服。× → 我没买衣服。○（「了」の否定は「没」で、「了」は消える）'],
+    fillQuizzes: [
+      { sentence: '我买 ___ 衣服。', answer: '了', distractors: ['的', '在', '很'], translation: '服を買いました。' },
+      { sentence: '我 ___ 买衣服。', answer: '没', distractors: ['不', '了', '很'], translation: '服を買いませんでした。' },
+    ],
+  },
+  {
+    id: 'zh-g-zai-progress',
+    courseId: 'zh',
+    unitId: 'zh-u13',
+    anchorCardId: 'zh-w-ne',
+    title: '「在…呢」— いま〜しているところ',
+    pattern: '主語 + 在 + 動詞 + 呢',
+    summary: '進行中の動作。「在」だけ、「呢」だけでも成立する。',
+    explanation: [
+      '動詞の前に「在」、文末に「呢」を置くと、いま進行中であることを表します。「他在学做中国菜呢」（彼は中国料理を作るのを習っているところです）。',
+      '「在」だけ、「呢」だけでも進行を表せます。両方あると口調がやわらかくなります。',
+      '場所の「在」（〜で）と形が同じですが、後ろに来るものが違います。場所なら名詞、進行なら動詞です。',
+    ],
+    examples: [
+      { text: '他在看电视呢。', reading: 'tā zài kàn diànshì ne', translation: '彼はテレビを見ているところです。' },
+      { text: '我在学习呢。', reading: 'wǒ zài xuéxí ne', translation: 'わたしは勉強中です。' },
+    ],
+    fillQuizzes: [
+      { sentence: '他在看电视 ___ 。', answer: '呢', distractors: ['吗', '了', '的'], translation: '彼はテレビを見ているところです。' },
+    ],
+  },
+  {
+    id: 'zh-g-measure',
+    courseId: 'zh',
+    unitId: 'zh-u14',
+    anchorCardId: 'zh-w-ge',
+    title: '量詞 — 数字と名詞の間に入るもの',
+    pattern: '数字 + 量詞 + 名詞',
+    summary: '日本語の「〜冊」「〜個」と同じ。ただし省略できない。',
+    explanation: [
+      '中国語では数字と名詞の間に必ず量詞が入ります。「三本书」（3 冊の本）、「两个人」（2 人）。',
+      '迷ったら「个」を使えばだいたい通じます。本には「本」、お金には「块」のように、専用の量詞を少しずつ増やしていきましょう。',
+      '「2」を数えるときは「二」ではなく「两」を使います。「两个人」であって「二个人」ではありません。',
+    ],
+    examples: [
+      { text: '我有三本书。', reading: 'wǒ yǒu sān běn shū', translation: '本を 3 冊持っています。' },
+      { text: '这个多少钱？', reading: 'zhège duōshao qián', translation: 'これはいくらですか。' },
+    ],
+    pitfalls: ['三书 × → 三本书 ○ ／ 二个人 × → 两个人 ○'],
+    fillQuizzes: [
+      { sentence: '我有三 ___ 书。', answer: '本', distractors: ['个', '块', '岁'], translation: '本を 3 冊持っています。' },
+    ],
+  },
+  {
+    id: 'zh-g-you',
+    courseId: 'zh',
+    unitId: 'zh-u14',
+    anchorCardId: 'zh-w-you',
+    title: '「有」と「没有」— 持っている・ある',
+    pattern: '主語 + 有／没有 + 目的語',
+    summary: '「有」の否定は「不有」ではなく「没有」。ここだけ例外。',
+    explanation: [
+      '「有」は所有と存在の両方に使います。「我有一个朋友」（友だちが 1 人います）、「桌子上有书」（机の上に本があります）。',
+      '否定は「没有」。これは例外中の例外で、「不有」とは絶対に言いません。',
+      '「有」と「在」は向きが逆です。「书在桌子上」は本が主語、「桌子上有书」は場所が主語。既知のものは「在」、未知のものは「有」で言うと自然になります。',
+    ],
+    examples: [
+      { text: '我有一个朋友。', reading: 'wǒ yǒu yí ge péngyou', translation: '友だちが 1 人います。' },
+      { text: '我没有钱。', reading: 'wǒ méiyǒu qián', translation: 'お金がありません。' },
+    ],
+    pitfalls: ['我不有钱。× → 我没有钱。○'],
+    fillQuizzes: [
+      { sentence: '我 ___ 钱。', answer: '没有', distractors: ['不有', '不是', '很有'], translation: 'お金がありません。' },
+    ],
+  },
+  {
+    id: 'zh-g-shi-de',
+    courseId: 'zh',
+    unitId: 'zh-u15',
+    anchorCardId: 'zh-w-shi-be',
+    title: '「是…的」— どうやって・いつ・どこでを強調',
+    pattern: '主語 + 是 + 強調部分 + 動詞 + 的',
+    summary: 'すでに起きたことについて、その手段や時、場所を際立たせる。',
+    explanation: [
+      'すでに起きたと分かっていることについて、「どうやって」「いつ」「どこで」を強調する構文です。「我是坐飞机来的」（わたしは飛行機で来たのです）。',
+      '聞き手も「来た」ことは知っていて、知りたいのは手段です。だから「坐飞机」が「是」と「的」にはさまれて浮き上がります。',
+      '否定は「不是…的」。「我不是坐飞机来的」（飛行機で来たのではありません）。',
+    ],
+    examples: [
+      { text: '我是坐飞机来的。', reading: 'wǒ shì zuò fēijī lái de', translation: 'わたしは飛行機で来たのです。' },
+      { text: '你是什么时候来的？', reading: 'nǐ shì shénme shíhou lái de', translation: 'いつ来たのですか。' },
+    ],
+    fillQuizzes: [
+      { sentence: '我是坐飞机来 ___ 。', answer: '的', distractors: ['了', '呢', '吗'], translation: 'わたしは飛行機で来たのです。' },
+    ],
+    orderQuizzes: [{ seg: '我 是 坐 飞机 来 的', translation: 'わたしは飛行機で来たのです。' }],
+  },
+  {
+    id: 'zh-g-serial',
+    courseId: 'zh',
+    unitId: 'zh-u15',
+    anchorCardId: 'zh-w-zuo-sit',
+    title: '連動文 — 動詞を起きた順に並べる',
+    pattern: '主語 + 動詞1（+ 目的語）+ 動詞2（+ 目的語）',
+    summary: '「飛行機で北京へ行く」は「坐飞机去北京」。手段の動詞が先。',
+    explanation: [
+      '一つの主語に動詞が二つ以上続くとき、実際に起きる順に並べます。「坐飞机去北京」＝まず飛行機に乗り、それから行く。',
+      '日本語の「〜で」にあたる前置詞は要りません。乗り物は「坐」という動詞で表します。',
+      '「去商店买东西」（店へ行って買い物をする）も同じ形です。順序がそのまま語順になるので、迷ったら時間の流れで考えてください。',
+    ],
+    examples: [
+      { text: '我坐飞机去北京。', reading: 'wǒ zuò fēijī qù Běijīng', translation: '飛行機で北京へ行きます。' },
+      { text: '我去商店买东西。', reading: 'wǒ qù shāngdiàn mǎi dōngxi', translation: '店へ買い物に行きます。' },
+    ],
+    pitfalls: ['我去北京坐飞机。× → 我坐飞机去北京。○（起きる順に並べる）'],
+    fillQuizzes: [
+      { sentence: '我 ___ 飞机去北京。', answer: '坐', distractors: ['在', '有', '会'], translation: '飛行機で北京へ行きます。' },
+    ],
+    orderQuizzes: [{ seg: '我 坐 飞机 去 北京', translation: '飛行機で北京へ行きます。' }],
+  },
+];

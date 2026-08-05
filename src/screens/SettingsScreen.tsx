@@ -22,6 +22,12 @@ import './SettingsScreen.css';
 
 const NEW_CARD_OPTIONS = [5, 10, 20] as const;
 
+const GRAMMAR_OPTIONS = [
+  { id: 'light' as const, label: 'すこし', hint: '8問中1問' },
+  { id: 'standard' as const, label: 'ふつう', hint: '8問中3問' },
+  { id: 'heavy' as const, label: 'たっぷり', hint: '8問中5問' },
+];
+
 export function SettingsScreen() {
   const settings = useAppStore((s) => s.settings);
   const courseId = useAppStore((s) => s.courseId);
@@ -176,6 +182,34 @@ export function SettingsScreen() {
                 type="button"
               >
                 {n}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="文法">
+        <div className="settings__row settings__row--stack">
+          <span className="settings__label">
+            レッスンに混ぜる文法問題
+            <span className="settings__hint">
+              空所補充と語順の問題です。まちがえると、その場で解説が開きます。
+            </span>
+          </span>
+          <div className="settings__segment" role="radiogroup" aria-label="文法問題の量">
+            {GRAMMAR_OPTIONS.map((o) => (
+              <button
+                key={o.id}
+                className={`settings__segment-item ${
+                  settings.grammarFocus === o.id ? 'settings__segment-item--active' : ''
+                }`}
+                onClick={() => updateSettings({ grammarFocus: o.id })}
+                role="radio"
+                aria-checked={settings.grammarFocus === o.id}
+                type="button"
+              >
+                {o.label}
+                <span className="settings__segment-hint">{o.hint}</span>
               </button>
             ))}
           </div>

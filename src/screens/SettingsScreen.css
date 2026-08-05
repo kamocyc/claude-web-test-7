@@ -209,3 +209,11 @@
   font-weight: 700;
   color: var(--c-text-muted);
 }
+
+.settings__segment-hint {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.75;
+  margin-top: 1px;
+}

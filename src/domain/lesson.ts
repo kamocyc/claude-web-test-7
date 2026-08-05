@@ -12,13 +12,21 @@ import type {
   CardId,
   CardProgress,
   CourseMeta,
+  GrammarPoint,
   LessonResult,
   Question,
   QuestionKind,
   Script,
+  UnitId,
 } from './types';
 import { isDue } from './srs';
 import { createRng, shuffle, type Rng } from './rng';
+import { joinTokens, normalizeAnswer } from './script';
+import { buildGrammarQuestions } from './grammar';
+
+// 採点と連結の規則は表記体系の問題なので `script.ts` に集約している。
+// 呼び出し側の import 先を増やさないよう、ここから再輸出する。
+export { joinerFor, joinTokens, normalizeAnswer } from './script';
 
 /** 1 レッスンの問題数。 */
 export const LESSON_SIZE = 8;
@@ -37,6 +45,12 @@ export interface LessonPlanInput {
   readonly speechAvailable: boolean;
   readonly seed?: number;
   readonly size?: number;
+  /** 出題候補の文法項目。空なら文法問題を出さない。 */
+  readonly grammarPoints?: readonly GrammarPoint[];
+  /** 学習に着手済みの単元 ID。文法を課の順序どおりに出すために使う。 */
+  readonly startedUnitIds?: ReadonlySet<UnitId>;
+  /** そのうち何問を文法問題にするか。語彙問題はその分だけ減る。 */
+  readonly grammarCount?: number;
 }
 
 /**
@@ -125,10 +139,37 @@ function distractors(
   return out;
 }
 
-/** 選ばれたカードから出題を組み立てる。 */
+/**
+ * 1 レッスン分の出題を組み立てる。
+ *
+ * 文法問題を先に確保し、残りを語彙問題で埋める。文法を「余ったら出す」扱いに
+ * すると、語彙が増えるほど文法に触れなくなってしまうため、先に席を取る。
+ */
 export function buildQuestions(input: LessonPlanInput): Question[] {
-  const selected = selectCards(input);
   const rng = createRng((input.seed ?? input.now) + 1);
+  const size = input.size ?? LESSON_SIZE;
+
+  const grammar = buildGrammarQuestions({
+    points: input.grammarPoints ?? [],
+    progressById: input.progressById,
+    startedUnitIds: input.startedUnitIds ?? new Set<UnitId>(),
+    course: input.course,
+    count: Math.min(input.grammarCount ?? 0, size),
+    rng,
+  });
+
+  const vocabulary = buildVocabularyQuestions(
+    { ...input, size: Math.max(0, size - grammar.length) },
+    rng,
+  );
+
+  // 文法と語彙が固まって出ると単調になるので、混ぜてから返す。
+  return shuffle([...vocabulary, ...grammar], rng);
+}
+
+/** 語彙カードから出題を組み立てる。 */
+function buildVocabularyQuestions(input: LessonPlanInput, rng: Rng): Question[] {
+  const selected = selectCards(input);
   const allBacks = input.cards.map((c) => c.back);
   const allFronts = input.cards.map((c) => c.front);
 
@@ -198,15 +239,6 @@ export function buildQuestions(input: LessonPlanInput): Question[] {
   });
 }
 
-/** 並べ替えチップの連結文字。分かち書きしない言語では詰めて書く。 */
-export function joinerFor(script: Script): string {
-  return script === 'han' ? '' : ' ';
-}
-
-export function joinTokens(tokens: readonly string[], script: Script): string {
-  return tokens.join(joinerFor(script));
-}
-
 /**
  * 並べ替えの元になる語の並び。
  *
@@ -236,20 +268,6 @@ function shuffleTokens(tokens: readonly string[], script: Script, rng: Rng): str
 export function isCorrect(question: Question, given: string): boolean {
   const script = question.script;
   return normalizeAnswer(given, script) === normalizeAnswer(question.answer, script);
-}
-
-/**
- * 採点用の正規化。
- *
- * 分かち書きしない言語では空白の有無に意味が無いので、まとめて落とす。
- * ラテン文字では語の区切りが意味を持つため、1 個の空白に潰すだけにする。
- */
-export function normalizeAnswer(text: string, script: Script = 'latin'): string {
-  const base = text
-    .trim()
-    .toLowerCase()
-    .replace(/[.,!?;:'"’”“„、。！？，]/g, '');
-  return script === 'han' ? base.replace(/\s+/g, '') : base.replace(/\s+/g, ' ');
 }
 
 export interface ScoreInput {

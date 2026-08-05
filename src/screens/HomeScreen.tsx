@@ -11,8 +11,9 @@ import { SpeechBubble } from '@/components/character/SpeechBubble';
 import { Button } from '@/components/ui/Button';
 import { Panel, ProgressBar, StatChip } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { cardsFor } from '@/data/deck';
+import { cardsFor, packsFor } from '@/data/deck';
 import { courseOf } from '@/data/courses';
+import { domainOf } from '@/data/packs';
 import { unlocksFor } from '@/data/unlocks';
 import { bondFromTotalXp, bondTitle } from '@/domain/bond';
 import { levelFromTotalGp, stageProgress } from '@/domain/growth';
@@ -22,7 +23,8 @@ import { speakAsLumi } from '@/services/speech';
 import './HomeScreen.css';
 
 export interface HomeScreenProps {
-  readonly onStartLesson: () => void;
+  /** `packId` を渡すと、その分野のカードだけでレッスンを始める。 */
+  readonly onStartLesson: (packId?: string) => void;
   readonly onOpenChat: () => void;
 }
 
@@ -40,6 +42,7 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
   const progressMap = useMemo(() => new Map(Object.entries(progress)), [progress]);
   const course = courseOf(courseId);
   const courseCards = cardsFor(courseId);
+  const packs = packsFor(courseId);
   // 成長段階は「おぼえたことばの総数」で決まる。コースをまたいで合算する。
   const mastered = countMastered(progressMap);
   const due = countDue(progressMap, Date.now());
@@ -165,13 +168,45 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
 
       {/* --- 行動 --- */}
       <div className="home__actions">
-        <Button size="lg" fullWidth onClick={onStartLesson} icon="✏️">
+        <Button size="lg" fullWidth onClick={() => onStartLesson()} icon="✏️">
           {due > 0 ? `復習する（${due}）` : 'レッスンをはじめる'}
         </Button>
         <Button size="lg" fullWidth variant="secondary" onClick={onOpenChat} icon="💬">
           ルミとはなす
         </Button>
       </div>
+
+      {/* --- 分野べつレッスン --- */}
+      <Panel title="分野べつレッスン" subtitle="興味のあるところから、つまみ食いで">
+        <ul className="home__packs">
+          {packs.map((pack) => {
+            const domain = domainOf(pack.domain);
+            const learned = pack.cardIds.filter(
+              (id) => (progressMap.get(id)?.stage ?? 'new') !== 'new',
+            ).length;
+            return (
+              <li key={pack.id}>
+                <button
+                  className="home__pack"
+                  onClick={() => onStartLesson(pack.id)}
+                  type="button"
+                >
+                  <span className="home__pack-icon" aria-hidden="true">
+                    {pack.icon}
+                  </span>
+                  <span className="home__pack-body">
+                    <span className="home__pack-name">{domain?.name ?? pack.title}</span>
+                    <span className="home__pack-desc">{domain?.description ?? pack.subtitle}</span>
+                  </span>
+                  <span className="home__pack-count">
+                    {learned}/{pack.cardIds.length}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
 
       {/* --- 成長のようす --- */}
       <Panel title="つぎの成長まで">
@@ -229,8 +264,12 @@ export function HomeScreen({ onStartLesson, onOpenChat }: HomeScreenProps) {
       </Panel>
 
       <p className="home__footnote">
-        {course.emoji} {course.name} ／ デッキ全 {courseCards.length} 語 ／ 学習に着手{' '}
-        {seenInCourse} 語 ／ 通算 {totalStudyDays} 日
+        {course.emoji} {course.name}
+        {course.curriculum && (
+          <span className="home__syllabus">{course.curriculum.label} 準拠</span>
+        )}
+        ／ デッキ全 {courseCards.length} 語 ／ 学習に着手 {seenInCourse} 語 ／ 通算{' '}
+        {totalStudyDays} 日
       </p>
     </div>
   );

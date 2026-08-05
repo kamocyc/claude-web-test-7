@@ -10,6 +10,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { LessonScreen } from './screens/LessonScreen';
 import { ChatScreen } from './screens/ChatScreen';
 import { CodexScreen } from './screens/CodexScreen';
+import { GrammarScreen } from './screens/GrammarScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
@@ -25,11 +26,12 @@ import type { PendingEvent } from './store/types';
 import './styles/global.css';
 import './App.css';
 
-type Tab = 'home' | 'chat' | 'codex' | 'stats' | 'settings';
+type Tab = 'home' | 'chat' | 'grammar' | 'codex' | 'stats' | 'settings';
 
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: 'home', icon: '🏠', label: 'ホーム' },
   { id: 'chat', icon: '💬', label: 'はなす' },
+  { id: 'grammar', icon: '📘', label: 'ぶんぽう' },
   { id: 'codex', icon: '📔', label: 'ずかん' },
   { id: 'stats', icon: '📊', label: 'きろく' },
   { id: 'settings', icon: '⚙️', label: '設定' },
@@ -38,6 +40,7 @@ const TABS: { id: Tab; icon: string; label: string }[] = [
 const TAB_TITLE: Record<Tab, string> = {
   home: 'LingoPal',
   chat: 'ルミとはなす',
+  grammar: 'ぶんぽう',
   codex: 'ずかん',
   stats: 'がくしゅうのきろく',
   settings: '設定',
@@ -68,6 +71,8 @@ function AppShell() {
 
   const [tab, setTab] = useState<Tab>('home');
   const [inLesson, setInLesson] = useState(false);
+  /** 分野別レッスンのとき、そのパックの単元 ID。通常レッスンは null。 */
+  const [lessonPack, setLessonPack] = useState<string | null>(null);
   const [event, setEvent] = useState<PendingEvent | null>(null);
 
   const reminder = useReminder();
@@ -104,11 +109,15 @@ function AppShell() {
     [settings.voiceEnabled],
   );
 
-  const startLesson = useCallback(() => {
-    setTab('home');
-    setInLesson(true);
-    reminder.dismiss();
-  }, [reminder]);
+  const startLesson = useCallback(
+    (packId?: string) => {
+      setTab('home');
+      setLessonPack(packId ?? null);
+      setInLesson(true);
+      reminder.dismiss();
+    },
+    [reminder],
+  );
 
   if (!onboarded) return <OnboardingScreen />;
 
@@ -116,7 +125,12 @@ function AppShell() {
     return (
       <div className="app app--fullscreen">
         <main className="app__main app__main--lesson">
-          <LessonScreen onExit={() => setInLesson(false)} onComplete={() => setInLesson(false)} />
+          <LessonScreen
+            key={lessonPack ?? 'core'}
+            packId={lessonPack}
+            onExit={() => setInLesson(false)}
+            onComplete={() => setInLesson(false)}
+          />
         </main>
         {event && (
           <EventOverlay
@@ -148,6 +162,7 @@ function AppShell() {
           <HomeScreen onStartLesson={startLesson} onOpenChat={() => setTab('chat')} />
         )}
         {tab === 'chat' && <ChatScreen />}
+        {tab === 'grammar' && <GrammarScreen />}
         {tab === 'codex' && <CodexScreen />}
         {tab === 'stats' && <StatsScreen />}
         {tab === 'settings' && <SettingsScreen />}

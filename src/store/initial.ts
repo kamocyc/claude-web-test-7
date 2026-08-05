@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceEnabled: true,
   soundEnabled: true,
   dailyNewCardLimit: 10,
+  grammarFocus: 'standard',
   reducedMotion: false,
 };
 

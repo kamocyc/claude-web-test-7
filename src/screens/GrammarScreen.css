@@ -1,0 +1,100 @@
+.grammar-screen {
+  display: grid;
+  gap: var(--sp-5);
+  min-width: 0;
+  padding-bottom: var(--sp-4);
+}
+
+.grammar-screen__lead {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--c-text-muted);
+}
+
+.grammar-screen__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.grammar-screen__count {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: var(--r-full);
+  background: var(--c-surface-alt);
+  color: var(--c-text-muted);
+}
+
+.grammar-screen__count b {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--c-text);
+}
+
+.grammar-screen__count--learning {
+  background: var(--c-gold-soft);
+}
+
+.grammar-screen__count--learning b {
+  color: var(--c-gold);
+}
+
+.grammar-screen__count--mastered {
+  background: var(--c-success-soft);
+}
+
+.grammar-screen__count--mastered b {
+  color: var(--c-success);
+}
+
+.grammar-screen__source {
+  margin-top: var(--sp-3);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-text-faint);
+  line-height: 1.7;
+}
+
+.grammar-screen__group {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.grammar-screen__group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.grammar-screen__group-icon {
+  font-size: 18px;
+}
+
+.grammar-screen__group-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.grammar-screen__lesson-no {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--c-text-on-primary);
+  background: var(--c-primary);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  white-space: nowrap;
+}
+
+.grammar-screen__list {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}

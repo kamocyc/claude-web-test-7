@@ -47,7 +47,9 @@
   max-width: var(--app-max-width);
 
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  /* タブの数を CSS 側に焼き付けない。増減してもそのまま均等に並ぶ。 */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   height: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
 

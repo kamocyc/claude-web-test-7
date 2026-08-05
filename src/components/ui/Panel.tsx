@@ -3,18 +3,30 @@ import './Panel.css';
 
 export interface PanelProps {
   readonly title?: ReactNode;
+  /** 見出しの下に置く補足。 */
+  readonly subtitle?: ReactNode;
   readonly action?: ReactNode;
   readonly children: ReactNode;
   readonly tone?: 'default' | 'sunken' | 'accent';
   readonly className?: string;
 }
 
-export function Panel({ title, action, children, tone = 'default', className = '' }: PanelProps) {
+export function Panel({
+  title,
+  subtitle,
+  action,
+  children,
+  tone = 'default',
+  className = '',
+}: PanelProps) {
   return (
     <section className={`panel panel--${tone} ${className}`}>
       {(title || action) && (
         <header className="panel__head">
-          {title && <h2 className="panel__title">{title}</h2>}
+          <div className="panel__head-main">
+            {title && <h2 className="panel__title">{title}</h2>}
+            {subtitle && <p className="panel__subtitle">{subtitle}</p>}
+          </div>
           {action && <div className="panel__action">{action}</div>}
         </header>
       )}

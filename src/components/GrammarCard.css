@@ -1,0 +1,156 @@
+.grammar {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.grammar--open {
+  border-color: var(--c-border-strong);
+}
+
+.grammar__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  text-align: left;
+}
+
+.grammar__head--button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.grammar__head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.grammar__title {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.grammar__pattern {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-primary-strong);
+  letter-spacing: 0.02em;
+}
+
+.grammar__status {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  white-space: nowrap;
+}
+
+.grammar__status--new {
+  background: var(--c-surface-sunken);
+  color: var(--c-text-faint);
+}
+
+.grammar__status--learning {
+  background: var(--c-gold-soft);
+  color: var(--c-gold);
+}
+
+.grammar__status--mastered {
+  background: var(--c-success-soft);
+  color: var(--c-success);
+}
+
+.grammar__chevron {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--c-text-faint);
+  padding-top: 4px;
+}
+
+.grammar__summary {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--c-text-muted);
+}
+
+.grammar__body {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--c-border);
+}
+
+.grammar__text {
+  font-size: 13.5px;
+  line-height: 1.95;
+  font-weight: 600;
+}
+
+.grammar__examples {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.grammar__example {
+  display: grid;
+  gap: 1px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-surface-alt);
+  border-left: 3px solid var(--c-primary);
+}
+
+.grammar__example-text {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.grammar__example-reading {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-text-faint);
+  letter-spacing: 0.04em;
+}
+
+.grammar__example-ja {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-text-muted);
+  margin-top: 2px;
+}
+
+.grammar__pitfalls {
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--c-danger-soft);
+}
+
+.grammar__pitfalls-head {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--c-danger);
+  margin-bottom: 4px;
+}
+
+.grammar__pitfall {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.grammar__pitfall + .grammar__pitfall {
+  margin-top: 4px;
+}

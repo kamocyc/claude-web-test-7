@@ -8,10 +8,11 @@
 import { useMemo } from 'react';
 import { Panel, ProgressBar, StatChip } from '@/components/ui/Panel';
 import { useAppStore } from '@/store/appStore';
-import { cardsFor, unitsFor } from '@/data/deck';
+import { cardsFor, packsFor, unitsFor } from '@/data/deck';
+import { courseOf } from '@/data/courses';
 import { countDue, overallRetention, retentionOf } from '@/domain/srs';
 import { addDays, dayKeyOf, daysBetween, formatRelativeDay } from '@/domain/time';
-import type { CardProgress, CardStage } from '@/domain/types';
+import type { CardProgress, CardStage, Unit } from '@/domain/types';
 import './StatsScreen.css';
 
 const WEEKS = 5;
@@ -30,8 +31,10 @@ export function StatsScreen() {
   const totalStudyDays = useAppStore((s) => s.totalStudyDays);
   const character = useAppStore((s) => s.character);
 
+  const course = courseOf(courseId);
   const cards = cardsFor(courseId);
   const units = unitsFor(courseId);
+  const packs = packsFor(courseId);
   const now = Date.now();
   const today = dayKeyOf(now);
   const progressMap = useMemo(() => new Map(Object.entries(progress)), [progress]);
@@ -132,33 +135,23 @@ export function StatsScreen() {
         />
       </Panel>
 
-      <Panel title="ユニット">
+      <Panel title="単元" subtitle={course.curriculum?.source}>
         <ul className="stats__units">
-          {units.map((unit) => {
-            const unitProgress = unit.cardIds
-              .map((id) => progressMap.get(id))
-              .filter((p): p is CardProgress => p !== undefined);
-            const value =
-              unit.cardIds.length === 0
-                ? 0
-                : unitProgress.reduce((s, p) => s + retentionOf(p), 0) / unit.cardIds.length;
-            return (
-              <li key={unit.id} className="stats__unit">
-                <span className="stats__unit-icon" aria-hidden="true">
-                  {unit.icon}
-                </span>
-                <div className="stats__unit-body">
-                  <div className="stats__unit-head">
-                    <span className="stats__unit-title">{unit.title}</span>
-                    <span className="stats__unit-pct">{Math.round(value * 100)}%</span>
-                  </div>
-                  <ProgressBar value={value} size="sm" tone="primary" />
-                </div>
-              </li>
-            );
-          })}
+          {units.map((unit) => (
+            <UnitRow key={unit.id} unit={unit} progressMap={progressMap} tone="primary" />
+          ))}
         </ul>
       </Panel>
+
+      {packs.length > 0 && (
+        <Panel title="分野べつパック" subtitle="本編の進みぐあいとは別に数えています">
+          <ul className="stats__units">
+            {packs.map((pack) => (
+              <UnitRow key={pack.id} unit={pack} progressMap={progressMap} tone="accent" />
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <Panel title="つみあげ">
         <ul className="stats__totals">
@@ -208,4 +201,41 @@ function relativeDue(dueAt: number, now: number): string {
   if (days <= 0) return 'まもなく';
   if (days === 1) return 'あした';
   return `${days}日後`;
+}
+
+interface UnitRowProps {
+  readonly unit: Unit;
+  readonly progressMap: ReadonlyMap<string, CardProgress>;
+  readonly tone: 'primary' | 'accent';
+}
+
+/** 単元 1 行。定着度はその単元のカードの平均で出す。 */
+function UnitRow({ unit, progressMap, tone }: UnitRowProps) {
+  const learned = unit.cardIds
+    .map((id) => progressMap.get(id))
+    .filter((p): p is CardProgress => p !== undefined);
+  const value =
+    unit.cardIds.length === 0
+      ? 0
+      : learned.reduce((s, p) => s + retentionOf(p), 0) / unit.cardIds.length;
+
+  return (
+    <li className="stats__unit">
+      <span className="stats__unit-icon" aria-hidden="true">
+        {unit.icon}
+      </span>
+      <div className="stats__unit-body">
+        <div className="stats__unit-head">
+          <span className="stats__unit-title">
+            {unit.lessonNo !== undefined && (
+              <span className="stats__unit-no">第{unit.lessonNo}课</span>
+            )}
+            {unit.title}
+          </span>
+          <span className="stats__unit-pct">{Math.round(value * 100)}%</span>
+        </div>
+        <ProgressBar value={value} size="sm" tone={tone} />
+      </div>
+    </li>
+  );
 }

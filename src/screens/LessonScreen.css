@@ -425,3 +425,67 @@
 .result__note strong {
   color: var(--c-primary);
 }
+
+/* --- 文法問題 --- */
+.lesson__question--fill {
+  line-height: 1.9;
+}
+
+.lesson__blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 6px;
+  padding: 0 6px;
+  border-bottom: 3px solid var(--c-primary);
+  border-radius: 3px;
+  color: var(--c-primary-strong);
+  transition: background var(--dur-base);
+}
+
+.lesson__blank--filled {
+  background: var(--c-primary-soft);
+  border-bottom-color: var(--c-success);
+  color: var(--c-text);
+}
+
+.lesson__grammar-link {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--c-primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+
+.lesson__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: color-mix(in srgb, var(--c-text) 45%, transparent);
+  animation: fade-in var(--dur-base) var(--ease-out);
+  padding: var(--sp-4);
+  padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lesson__modal-inner {
+  width: min(100%, var(--app-max-width));
+  display: grid;
+  gap: var(--sp-3);
+  max-height: 88dvh;
+  overflow-y: auto;
+  animation: fade-up var(--dur-slow) var(--ease-pop);
+}

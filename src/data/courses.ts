@@ -6,8 +6,19 @@
  */
 
 import type { Card, CourseId, CourseMeta, Unit } from '@/domain/types';
-import { EN_DECK } from './deck.en';
-import { ZH_DECK } from './deck.zh';
+import { EN_CORE } from './deck.en';
+import { ZH_CORE } from './deck.zh';
+import { EN_PACK_DECK, ZH_PACK_DECK } from './packs';
+
+/** 準拠するカリキュラム。出典を明示して、教材や試験と行き来できるようにする。 */
+export interface Curriculum {
+  /** 「HSK 1」のような短いラベル。バッジに使う。 */
+  readonly label: string;
+  /** 単元構成の根拠。 */
+  readonly source: string;
+  /** 収録語彙の説明。 */
+  readonly coverage: string;
+}
 
 export interface Course extends CourseMeta {
   /** 日本語での言語名。 */
@@ -21,8 +32,13 @@ export interface Course extends CourseMeta {
   readonly readingLabel: string;
   /** 並べ替え問題でチップをつなぐ文字。 */
   readonly joiner: string;
+  readonly curriculum?: Curriculum;
+  /** カリキュラム本編と分野別パックを合わせた全カード。 */
   readonly cards: readonly Card[];
+  /** カリキュラム本編の単元（課の順）。 */
   readonly units: readonly Unit[];
+  /** 分野別パック。本編の進度とは独立している。 */
+  readonly packs: readonly Unit[];
 }
 
 export const COURSES: readonly Course[] = [
@@ -37,8 +53,9 @@ export const COURSES: readonly Course[] = [
     speechLang: 'en-US',
     readingLabel: 'カナ',
     joiner: ' ',
-    cards: EN_DECK.cards,
-    units: EN_DECK.units,
+    cards: [...EN_CORE.cards, ...EN_PACK_DECK.cards],
+    units: EN_CORE.units,
+    packs: EN_PACK_DECK.units,
   },
   {
     id: 'zh',
@@ -51,8 +68,14 @@ export const COURSES: readonly Course[] = [
     speechLang: 'zh-CN',
     readingLabel: 'ピンイン',
     joiner: '',
-    cards: ZH_DECK.cards,
-    units: ZH_DECK.units,
+    curriculum: {
+      label: 'HSK 1',
+      source: '単元は《HSK标准教程1》全 15 課の構成に沿っています',
+      coverage: 'HSK 1 級の語彙 150 語を全て収録（＋各課の例文）',
+    },
+    cards: [...ZH_CORE.cards, ...ZH_PACK_DECK.cards],
+    units: ZH_CORE.units,
+    packs: ZH_PACK_DECK.units,
   },
 ];
 
@@ -74,4 +97,9 @@ export function courseOf(id: CourseId | string | null | undefined): Course {
 export function courseMetaOf(id: CourseId | string | null | undefined): CourseMeta {
   const c = courseOf(id);
   return { id: c.id, label: c.label, script: c.script, speechLang: c.speechLang };
+}
+
+/** 分野別パックの 1 つ。存在しなければ undefined。 */
+export function packOf(courseId: CourseId | string, packId: string): Unit | undefined {
+  return courseOf(courseId).packs.find((p) => p.id === packId);
 }

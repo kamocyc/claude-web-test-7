@@ -7,7 +7,7 @@
  */
 
 export const STORAGE_KEY = 'lingopal.state.v1';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface Envelope<T> {
   readonly version: number;
@@ -88,6 +88,25 @@ const MIGRATIONS: Record<number, Migration> = {
       : state.chatLog;
 
     return { ...state, courseId: 'en', progress: nextProgress, chatLog };
+  },
+
+  /**
+   * v2 → v3: 文法問題の比重設定を追加。
+   *
+   * 設定オブジェクトは丸ごと保存されるので、キーが増えたら足してやらないと
+   * `undefined` のまま画面に出る。既定値は「標準」。
+   */
+  2: (data) => {
+    if (typeof data !== 'object' || data === null) return data;
+    const state = data as Record<string, unknown>;
+    const settings =
+      typeof state.settings === 'object' && state.settings !== null
+        ? (state.settings as Record<string, unknown>)
+        : {};
+    return {
+      ...state,
+      settings: { grammarFocus: 'standard', ...settings },
+    };
   },
 };
 

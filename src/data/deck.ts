@@ -19,11 +19,22 @@ export function cardById(id: string): Card | undefined {
   return CARD_BY_ID.get(id);
 }
 
-/** そのコースで出題・表示するカード。 */
+/** そのコースで出題・表示するカード（本編＋分野別パック）。 */
 export function cardsFor(courseId: CourseId | string | null | undefined): readonly Card[] {
   return courseOf(courseId).cards;
 }
 
+/** カリキュラム本編の単元。 */
 export function unitsFor(courseId: CourseId | string | null | undefined): readonly Unit[] {
   return courseOf(courseId).units;
+}
+
+/** 分野別パック。 */
+export function packsFor(courseId: CourseId | string | null | undefined): readonly Unit[] {
+  return courseOf(courseId).packs;
+}
+
+/** 単元・パックに属するカードを引く。 */
+export function cardsOfUnit(unit: Unit): Card[] {
+  return unit.cardIds.map((id) => CARD_BY_ID.get(id)).filter((c): c is Card => c !== undefined);
 }
